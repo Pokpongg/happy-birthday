@@ -1,0 +1,331 @@
+const words = {
+  th: {
+    greeting: 'ดีจังที่โลกใบนี้มีคุณอยู่ด้วย',
+    blow: 'อธิษฐานแล้วเป่าเทียน', replay: 'จุดเทียนอีกครั้ง',
+    sky: 'คืนนี้ยกดาวทั้งฟ้าให้คุณเลย',
+    select: 'ลองแตะดาวสักดวงสิ มีจดหมายซ่อนอยู่',
+    finale: 'ขอบคุณที่เกิดมานะ', lastLine: 'ขอให้โลกใจดีกับคุณในทุก ๆ วันจากนี้',
+    star0: 'เปิดจดหมายจากดาวสีชมพู', star1: 'เปิดจดหมายจากดาวสีทอง', star2: 'เปิดจดหมายจากดาวสีฟ้า',
+    read: 'อ่านแล้ว', close: 'ปิด', back: 'กลับไปอ่านจดหมาย', another: 'เลือกดาวอีกดวง',
+    keep: 'เก็บการ์ดเป็นรูป', photo: 'ภาพการ์ดวันเกิด', save: 'ดาวน์โหลดรูป',
+    saveTip: 'บนมือถือ แตะรูปค้างไว้เพื่อบันทึกได้เลย',
+    error: 'สร้างรูปไม่ได้ ลองเปิดการ์ดในเบราว์เซอร์อีกครั้งนะ',
+    play: 'เปิดเพลง', pause: 'ปิดเสียง', answered: 'เทียนดับแล้ว กำลังส่งคำขอขึ้นไปบนฟ้า',
+    ginger: 'ลูบหัวแมวส้ม', cream: 'ลูบหัวแมวขาว',
+    cats: [
+      ['แบ่งเค้กให้คำหนึ่งได้มั้ย', 'สัญญาว่าจะไม่แอบกิน… มั้ง', 'วันนี้ให้เกาพุงฟรีเลยนะ'],
+      ['ลูกโตสุดเก็บไว้ให้คุณนะ', 'อิ่มทั้งท้องทั้งใจเลยนะ', 'แถมกอดให้อีกหนึ่งที ♡']
+    ],
+    letters: [
+      [
+        'คุณอาจจำไม่ได้แล้ว\nว่าเคยทำให้ใครยิ้มได้บ้าง',
+        'แต่ใครบางคนอาจยังจำได้ดี\nว่าวันธรรมดาวันหนึ่งน่ารักขึ้นแค่ไหน\nเพราะมีคุณอยู่ด้วย',
+        'ปีนี้ขอให้ถึงตาคุณยิ้มเยอะ ๆ นะ'
+      ],
+      [
+        'ถ้าคุณตอนเด็กได้นั่งข้าง ๆ\nแล้วเป่าเทียนด้วยกันคืนนี้',
+        'คงมีเรื่องให้เล่ากันเต็มไปหมดเลยเนอะ\nว่าผ่านอะไรมาบ้าง\nกว่าจะโตมาถึงวันนี้',
+        'อย่าลืมบอกตัวเองด้วยนะ\nว่าโตมาได้เก่งมากเลย'
+      ],
+      [
+        'ขอให้ปีนี้มีหลาย ๆ วันที่คุณ\nมองนาฬิกาแล้วแอบคิดว่า',
+        '“อยากให้วันนี้ยาวกว่านี้อีกนิดจัง”',
+        'แล้วพอตื่นมาในเช้าวันถัดไป\nก็มีเรื่องดี ๆ รออยู่อีก'
+      ]
+    ]
+  },
+  en: {
+    greeting: 'So glad you’re in this world.',
+    blow: 'Make a wish & blow', replay: 'Light the candle again',
+    sky: 'Tonight, the whole sky is yours.',
+    select: 'Pick a star. Each one holds a letter.',
+    finale: 'So glad you were born.', lastLine: 'May the world be kind to you, every day.',
+    star0: 'Open the pink star’s letter', star1: 'Open the gold star’s letter', star2: 'Open the blue star’s letter',
+    read: 'Already read', close: 'Close', back: 'Back to the letter', another: 'Pick another star',
+    keep: 'Keep this card', photo: 'Birthday card', save: 'Download',
+    saveTip: 'On a phone, touch and hold the picture to save it.',
+    error: 'Couldn’t make the picture. Try opening this card in your browser.',
+    play: 'Play music', pause: 'Mute music', answered: 'The candle is out. Your wish is on its way.',
+    ginger: 'Pet the ginger kitten', cream: 'Pet the white kitten',
+    cats: [
+      ['Can I have a tiny bite?', 'Just one. Probably.', 'Free belly rubs today!'],
+      ['The biggest berry is yours.', 'A full tummy & a full heart!', 'One extra hug for you ♡']
+    ],
+    letters: [
+      [
+        'You might have forgotten\nall the times you made someone smile.',
+        'But someone still remembers\nhow much sweeter an ordinary day felt\njust because you were there.',
+        'This year, may it be your turn to smile.'
+      ],
+      [
+        'Imagine the kid you used to be\nsitting right beside you tonight,\nhelping you blow out that candle.',
+        'Think of all the stories you could tell\nabout how you got here.',
+        'I hope you’re proud of how far\nyou’ve come.'
+      ],
+      [
+        'May this year bring you plenty of days\nwhen you glance at the clock and think,',
+        '“I wish today could last a little longer.”',
+        'And when you wake up tomorrow,\nmay there be something lovely\nwaiting for you all over again.'
+      ]
+    ]
+  }
+};
+
+const byId = id => document.getElementById(id);
+const scene = byId('scene');
+const cats = [...document.querySelectorAll('.cat')];
+const stars = [...document.querySelectorAll('.choice')];
+const gift = byId('gift');
+const sound = byId('sound');
+const sky = birthdaySky(byId('sky'), byId('wick'));
+const motion = matchMedia('(prefers-reduced-motion: reduce)');
+let lang = 'th', currentStar = 0, cardURL, cardOperation = 0, pattern = [];
+let catTimer, catIndex = [0,0];
+
+function labelSound(playing) {
+  sound.setAttribute('aria-pressed',String(playing));
+  sound.setAttribute('aria-label',playing ? words[lang].pause : words[lang].play);
+  sound.title = sound.getAttribute('aria-label');
+}
+const music = birthdayMusic(labelSound);
+sound.hidden = !music.supported;
+sound.addEventListener('click',music.toggle);
+
+function translate() {
+  const t = words[lang];
+  const finished = scene.classList.contains('complete');
+  byId('star-title').dataset.text = finished ? 'finale' : 'sky';
+  document.querySelector('#constellation p').dataset.text = finished ? 'lastLine' : 'select';
+  document.documentElement.lang = lang;
+  byId('language').textContent = lang === 'th' ? 'EN' : 'ไทย';
+  byId('language').setAttribute('aria-label',lang === 'th' ? 'Read in English' : 'อ่านภาษาไทย');
+  document.querySelectorAll('[data-text]').forEach(node => node.textContent = t[node.dataset.text]);
+  document.querySelectorAll('[data-label]').forEach(node => {
+    const visited = node.classList.contains('visited') ? ' · ' + t.read : '';
+    node.setAttribute('aria-label', t[node.dataset.label] + visited);
+  });
+  labelSound(sound.getAttribute('aria-pressed') === 'true');
+}
+byId('language').addEventListener('click',() => {
+  clearCats();
+  lang = lang === 'th' ? 'en' : 'th';
+  translate();
+});
+translate();
+
+function clearCats() {
+  clearTimeout(catTimer);
+  cats.forEach(cat => cat.classList.remove('speaks'));
+  byId('status').textContent = '';
+}
+cats.forEach((cat,i) => cat.addEventListener('click', () => {
+  if (scene.dataset.scene === 'sending') return;
+  clearCats();
+  const lines = words[lang].cats[i];
+  const text = lines[catIndex[i]++ % lines.length];
+  const bubble = cat.querySelector('.bubble');
+  bubble.textContent = byId('status').textContent = text;
+  // Replaying a tap should also restart the speech animation.
+  void bubble.offsetWidth;
+  cat.classList.add('speaks');
+  music.chime(i);
+  catTimer = setTimeout(clearCats,2800);
+}));
+scene.addEventListener('pointerdown',e => {
+  if (!e.target.closest('.glass, .pill')) sky.sprinkle(e.clientX,e.clientY);
+});
+
+function makeWish() {
+  if (scene.dataset.scene !== 'wish') return;
+  clearCats();
+  byId('blow').disabled = true;
+  byId('candle').hidden = true;
+  scene.dataset.scene = 'sending';
+  byId('status').textContent = words[lang].answered;
+  music.wish();
+  sky.celebrate();
+  // A little different for every wish. Keep this sky for all three cards.
+  pattern = Array.from({length:42}, () => [Math.random(),Math.random(),Math.random()]);
+  setTimeout(() => {
+    byId('intro').hidden = true;
+    byId('blow').hidden = true;
+    byId('constellation').hidden = false;
+    byId('replay').hidden = false;
+    scene.dataset.scene = 'stars';
+    byId('star-title').focus({preventScroll:true});
+    byId('status').textContent = '';
+  }, motion.matches ? 30 : 2870);
+}
+byId('blow').addEventListener('click',makeWish);
+byId('candle').addEventListener('click',makeWish);
+byId('replay').addEventListener('click',() => {
+  if (scene.dataset.scene !== 'stars') return;
+  sky.reset();
+  clearCats();
+  scene.dataset.scene = 'wish';
+  scene.classList.remove('complete');
+  byId('constellation').hidden = true;
+  byId('replay').hidden = true;
+  byId('intro').hidden = false;
+  byId('blow').disabled = false;
+  byId('blow').hidden = false;
+  byId('candle').hidden = false;
+  stars.forEach(star => star.classList.remove('visited'));
+  translate();
+  byId('blow').focus({preventScroll:true});
+});
+
+function showLetter(index) {
+  clearCats();
+  currentStar = index;
+  const star = stars[index];
+  star.classList.add('visited');
+  const t = words[lang];
+  star.setAttribute('aria-label',t['star'+index] + ' · ' + t.read);
+  gift.style.setProperty('--star',getComputedStyle(star).color);
+  byId('message').replaceChildren(...t.letters[index].map(paragraph => {
+    const p = document.createElement('p');
+    p.textContent = paragraph;
+    return p;
+  }));
+  music.chime(index);
+  showPaper();
+  sky.pause(true);
+  gift.showModal();
+  gift.scrollTop = 0;
+}
+function showPaper() {
+  byId('souvenir').hidden = true;
+  byId('letter').hidden = false;
+  byId('error').hidden = true;
+  byId('keep').disabled = false;
+  gift.setAttribute('aria-labelledby','letter-title');
+  gift.scrollTop = 0;
+}
+stars.forEach((star,i) => star.addEventListener('click',() => showLetter(i)));
+for (const id of ['close','another','done']) byId(id).addEventListener('click',() => gift.close());
+gift.addEventListener('click',event => {
+  const rect = gift.getBoundingClientRect();
+  if (event.target === gift && (event.clientX < rect.left || event.clientX > rect.right ||
+      event.clientY < rect.top || event.clientY > rect.bottom)) gift.close();
+});
+gift.addEventListener('close',() => {
+  cardOperation++;
+  sky.pause(false);
+  stars[currentStar].focus({preventScroll:true});
+  if (!scene.classList.contains('complete') && stars.every(star => star.classList.contains('visited'))) {
+    scene.classList.add('complete');
+    translate();
+    byId('status').textContent = words[lang].finale + ' ' + words[lang].lastLine;
+    sky.finale();
+  }
+  clearImage();
+});
+function clearImage() {
+  if (cardURL) URL.revokeObjectURL(cardURL);
+  cardURL = null;
+  byId('postcard').removeAttribute('src');
+  byId('download').removeAttribute('href');
+}
+byId('back').addEventListener('click',() => {
+  showPaper();
+  byId('keep').focus({preventScroll:true});
+  clearImage();
+});
+byId('keep').addEventListener('click',async () => {
+  const operation = ++cardOperation;
+  byId('keep').disabled = true;
+  byId('error').hidden = true;
+  try {
+    const blob = await renderCard(words[lang].letters[currentStar], currentStar);
+    if (operation !== cardOperation || !gift.open) return;
+    cardURL = URL.createObjectURL(blob);
+    const img = byId('postcard');
+    img.alt = 'Happy Birthday. ' + words[lang].letters[currentStar].join(' ');
+    img.src = byId('download').href = cardURL;
+    byId('download').download = ['Happy-Birthday-Rose.png','Happy-Birthday-Gold.png','Happy-Birthday-Sky.png'][currentStar];
+    byId('letter').hidden = true;
+    byId('souvenir').hidden = false;
+    gift.setAttribute('aria-labelledby','photo-title');
+    gift.scrollTop = 0;
+    byId('back').focus({preventScroll:true});
+  } catch {
+    byId('error').hidden = false;
+    byId('keep').disabled = false;
+  }
+});
+
+// Draw the selected letter on the portrait artwork at print resolution.
+async function renderCard(paragraphs, index) {
+  const art = new Image();
+  art.src = './assets/portrait.webp';
+  await Promise.all([art.decode(), document.fonts.load('670 124px Dancing'), document.fonts.load('500 36px Mali')]);
+  const c = document.createElement('canvas');
+  const ctx = c.getContext('2d');
+  c.width = 1080;
+  c.height = 1920;
+  ctx.drawImage(art,0,0,c.width,c.height);
+  const tone = ['#ffb39e','#ffd579','#9de9f4'][index];
+  for (const [x,y,s] of pattern) {
+    const px = 36 + x * 1008, py = 100 + y * 830;
+    if (px > 130 && px < 950 && py > 175) continue;
+    ctx.beginPath();
+    ctx.arc(px,py,s * 2.6+.7,0,Math.PI*2);
+    ctx.fillStyle = s > .5 ? tone : '#ffe6a2';
+    ctx.fill();
+  }
+  // The same star and the same lines as the opened letter, without any URL or signature.
+  ctx.save();
+  ctx.translate(540,179);
+  ctx.rotate(-.12);
+  ctx.fillStyle = tone;
+  ctx.shadowColor = tone;
+  ctx.shadowBlur = 27;
+  ctx.beginPath();
+  for (let i=0;i<10;i++) {
+    const a = Math.PI*i/5 - Math.PI/2;
+    const r = i%2 ? 19 : 39;
+    ctx.lineTo(r*Math.cos(a),r*Math.sin(a));
+  }
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+  ctx.textAlign = 'center';
+  ctx.shadowColor = '#091434';
+  ctx.shadowBlur = 9;
+  ctx.fillStyle = '#fff0c0';
+  ctx.font = '670 116px Dancing';
+  ctx.fillText('Happy Birthday',540,345,690);
+
+  const lines = paragraphs.map(p => p.split('\n'));
+  const count = lines.flat().length;
+  const step = Math.min(69,437/count);
+  let size = Math.min(41,step*.63);
+  ctx.font = '500 '+size+'px Mali';
+  size *= Math.min(1,846/Math.max(...lines.flat().map(s=>ctx.measureText(s).width)));
+  ctx.font = '500 '+size+'px Mali';
+  let y = 658 - ((count-1)*step + (lines.length-1)*26)/2;
+  lines.forEach((part,i) => {
+    ctx.fillStyle = i === lines.length-1 ? tone : '#fff7df';
+    part.forEach(line => {
+      ctx.fillText(line,540,y);
+      y += step;
+    });
+    y += 26;
+  });
+
+  ctx.translate(546,1197);
+  const halo = ctx.createRadialGradient(0,-29,1,0,-29,138);
+  halo.addColorStop(0,'#fff193ef');
+  halo.addColorStop(.23,'#ffbd3b94');
+  halo.addColorStop(1,'#ff922000');
+  ctx.fillStyle = halo;
+  ctx.fillRect(-145,-180,290,300);
+  ctx.shadowColor = '#ffb130';
+  ctx.shadowBlur = 20;
+  ctx.fillStyle = '#ffca55';
+  ctx.fill(new Path2D('M0 12 C-30 7 -3 -34 1 -66 C6 -25 33 2 0 12Z'));
+  ctx.fillStyle = '#ffffdd';
+  ctx.fill(new Path2D('M0 12 C-17 8 -4 -17 0 -37 C3 -17 20 8 0 12Z'));
+  return new Promise((resolve,reject) => c.toBlob(blob => blob ? resolve(blob) : reject(), 'image/png'));
+}
