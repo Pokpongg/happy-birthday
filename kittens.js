@@ -19,11 +19,11 @@
   // One still frame is represented by the original painting itself.
   const poses={
     breath:[.25,.65,1,.65,.25,0],
-    blink:[.45,1,.65,0],
+    blink:[.16,.34,.56,.78,1,1,.78,.56,.34,.16,0],
     hello:[.35,.75,1,.6,1,.55,.25,0],
     cheer:[.35,.8,1,.7,.3,0]
   };
-  const unique={breath:[.25,.65,1],blink:[.45,1,.65],hello:[.35,.75,1,.6,.55,.25],cheer:[.35,.8,1,.7,.3]};
+  const unique={breath:[.25,.65,1],blink:[.16,.34,.56,.78,1],hello:[.35,.75,1,.6,.55,.25],cheer:[.35,.8,1,.7,.3]};
   let cats=[], generation=0, job=null, ticker=0, layoutKey='', finalTimer=0;
   let active=false, queue=[];
   const now=()=>performance.now();
@@ -96,7 +96,8 @@
       }else if(kind==='blink'){
         for(const eye of c.eyes){
           const ew=weight(x,y,eye);
-          dy+=(y-eye[1])*amount*5.3*ew;
+          dy+=(y-eye[1])*amount*3.6*ew;
+          dx+=(x-eye[0])*amount*.12*ew;
         }
       }else if(kind==='hello'){
         dy+=amount*(2.5*head+4*ear+22*paw);
@@ -126,6 +127,7 @@
   }
   function play(c,kind){
     if(!c||reduce.matches||document.hidden)return;
+    if(kind==='blink'&&!unique.blink.every(v=>c.frames.has('blink:'+v)))return;
     if(kind!=='breath'&&kind!=='blink'){
       // Don't spend time generating frames on a tap; use frames already prepared.
       if(!unique[kind].every(v=>c.frames.has(kind+':'+v))){
@@ -134,7 +136,7 @@
       }
     }
     c.sequence={kind,values:poses[kind]};c.step=0;c.due=now();
-    startClock();
+    stopClock();startClock();
   }
   function tick(){
     ticker=0;
@@ -148,13 +150,19 @@
       if(c.sequence&&t>=c.due){
         const {kind,values}=c.sequence;
         draw(c,kind,values[c.step++]);
-        c.due=t+(kind==='blink'?90:kind==='breath'?180:115);
+        c.due+=kind==='blink'?35:kind==='breath'?180:115;
+        if(c.due<t)c.due=t+ (kind==='blink'?35:kind==='breath'?180:115);
         if(c.step>=values.length){c.sequence=null;c.next=t+1000+Math.random()*1600;}
       }
     }
     startClock();
   }
-  function startClock(){if(!ticker&&active&&!document.hidden&&!reduce.matches)ticker=setTimeout(tick,85);}
+  function startClock(){
+    if(ticker||!active||document.hidden||reduce.matches)return;
+    const t=now();
+    const due=Math.min(t+85,...cats.map(c=>c.sequence?c.due:Math.min(c.next,c.blinkAt)));
+    ticker=setTimeout(tick,Math.max(8,Math.ceil(due-t)));
+  }
   buttons.forEach((b,i)=>b.addEventListener('click',()=>play(cats[i],'hello')));
   document.getElementById('blow')?.addEventListener('click',()=>{for(const c of cats)play(c,'cheer');});
   // Watch the original scene state, including the optional written wish flow.
