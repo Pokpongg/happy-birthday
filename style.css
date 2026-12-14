@@ -545,16 +545,45 @@ noscript { position: absolute; bottom: 3%; width: 100%; left: 0; z-index: 5; bac
 }
 
 /* The Universe Celebrates You — a short, skippable night-sky overture. */
-#prologue { position:absolute; inset:0; z-index:5; overflow:hidden; background:#040a1c; animation:opening-fade 3.6s ease both; cursor:pointer; }
-.opening-stars { position:absolute; inset:0; }
-.opening-stars i { position:absolute; top:var(--py); left:var(--px); width:3px; height:3px; background:#ffe2a0; border-radius:50%; box-shadow:0 0 8px #ffd384; animation:opening-glint 1.4s var(--delay) both; }
-.opening-stars i:nth-child(5n) { width:5px; height:5px; }
-.procession { position:absolute; width:clamp(160px,35vw,360px); left:50%; top:62%; transform:translate(-50%,-50%); animation:march-in 2.4s .3s ease both; }
-.procession svg { width:100%; height:auto; filter:drop-shadow(0 0 12px #ffce8350); }
-.march-cat { transform-box:fill-box; }
-@keyframes opening-glint { from {opacity:0; scale:.1} to {opacity:1; scale:1} }
-@keyframes march-in { 0% {opacity:0; translate:-65vw 0} 12% {opacity:1} 30% {translate:-28vw -5px} 44% {translate:-19vw 0} 58% {translate:-10vw -5px} 72%,100% {opacity:1; translate:0 0} }
-@keyframes opening-fade { 0%,72% {opacity:1} 100% {opacity:0; visibility:hidden} }
+#prologue {
+  position:absolute; inset:0; z-index:5; cursor:pointer;
+  background:radial-gradient(ellipse at 50% 61%,transparent 4%,#03091a55 65%,#02051999);
+  animation:veil 2.8s ease both;
+}
+@keyframes veil { 0%,38% {opacity:1} 100% {opacity:0;visibility:hidden} }
+@media (prefers-reduced-motion:no-preference) {
+  #scene:has(#prologue:not([hidden])) {
+    .art {
+      transform-origin:var(--x) var(--y);
+      animation:pull-back 3.35s cubic-bezier(.33,0,.2,1) both;
+    }
+    #wick::before {
+      content:""; position:absolute; inset:-.18em auto auto -.18em;
+      width:.36em; height:.36em; border-radius:50%; background:#fffbe4;
+      box-shadow:0 0 .14em .05em #fff7b0,0 0 .42em .2em #ffb03b,0 0 1em .3em #ff822477;
+      animation:kindle 1.65s ease-in-out both;
+    }
+    .warmth { animation:light-up 1s 1.2s both }
+    #wick .flame { animation:light-up .52s 1.25s both,flicker 1.42s 1.25s infinite both }
+    #wick .aura { animation:light-up .6s 1.25s both,glow 2.4s 1.85s infinite alternate }
+    .headline { animation-delay:1.55s }
+    #intro p { animation-delay:1.95s }
+    #intro .flourish { animation-delay:2.1s }
+    .actions,.tools { animation:light-up .75s 2.35s both }
+  }
+}
+@keyframes pull-back {
+  from {transform:translate(-50%,16.5%) scale(1.23)}
+  to {transform:translate(-50%,16.5%) scale(1)}
+}
+@keyframes light-up { from {opacity:0} to {opacity:1} }
+@keyframes kindle {
+  0% {transform:translate(18vw,-40vh) scale(.1);opacity:0}
+  20% {opacity:1}
+  44% {transform:translate(-7vw,-24vh) scale(.65)}
+  80% {transform:translate(0,-.1em) scale(.8);opacity:1}
+  100% {transform:translate(0,-.25em) scale(2);opacity:0}
+}
 #choices { gap:clamp(8px,4vw,55px); }
 .choice:nth-child(4) { color:#d7b6ff; --angle:-8deg; top:calc(1.6 * var(--vh)); }
 .choice:nth-child(4) svg { animation-delay:-.8s; }
