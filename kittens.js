@@ -13,24 +13,24 @@ const layouts={
     {box:[320,410,400,395],pivot:[202,298],
      head:[[86,252],[91,218],[78,139],[89,124],[139,142],[145,61],[122,54],[130,33],[151,26],[171,39],[168,56],[242,108],[278,65],[296,81],[311,138],[336,164],[352,206],[340,248],[304,283],[234,316],[174,311],[116,286]],
      eyes:[[234,205,16,13,-.2],[301,181,12,12,-.22]],mouth:[287,235,-.24],
-     wrist:[166,325],paw:[[132,363],[143,339],[173,321],[199,320],[218,334],[228,356],[220,374],[196,380],[154,377]],
+     wrist:[166,325],paw:[[132,363],[142,340],[173,321],[199,320],[218,334],[229,356],[223,368],[210,375],[190,379],[161,377],[133,367]],
      cake:[[314,306],[328,269],[352,250],[375,223],[400,214],[400,395],[225,395],[244,376],[313,356]]},
     {box:[800,410,370,395],pivot:[211,293],
      head:[[58,227],[67,186],[104,139],[120,82],[135,76],[157,108],[236,58],[236,40],[256,28],[282,38],[286,58],[267,71],[276,149],[337,141],[344,160],[322,223],[308,262],[261,293],[196,315],[132,301],[84,269]],
      eyes:[[122,182,12,12,.2],[187,205,16,13,.2]],mouth:[135,235,.24],
-     wrist:[240,326],paw:[[177,358],[187,337],[210,322],[238,319],[262,335],[277,362],[261,376],[215,380],[184,374]],
+     wrist:[240,326],paw:[[175,358],[184,337],[210,320],[238,315],[264,333],[276,361],[262,372],[239,378],[201,379],[183,372]],
      cake:[[0,216],[33,226],[66,253],[96,277],[97,356],[170,381],[170,395],[0,395]]}
   ]},
   portrait:{size:[941,1672],cats:[
     {box:[40,915,430,445],pivot:[244,313],
      head:[[102,267],[105,241],[88,161],[98,138],[155,148],[164,70],[141,59],[149,36],[171,24],[192,36],[186,59],[265,113],[302,70],[321,83],[342,146],[368,173],[385,222],[369,265],[324,303],[257,335],[188,326],[132,300]],
      eyes:[[259,216,17,14,-.24],[330,189,13,13,-.22]],mouth:[315,247,-.24],
-     wrist:[170,363],paw:[[129,399],[144,377],[175,359],[202,360],[222,375],[233,405],[217,419],[161,419],[137,414]],
+     wrist:[170,363],paw:[[132,410],[135,393],[149,372],[175,357],[204,359],[224,376],[232,405],[227,418],[207,427],[186,429],[160,427],[133,418]],
      cake:[[305,330],[319,292],[349,262],[385,248],[430,250],[430,445],[223,445],[249,416],[312,404]]},
     {box:[490,915,395,445],pivot:[202,317],
      head:[[45,245],[53,199],[87,151],[106,89],[120,77],[149,111],[227,60],[225,40],[249,26],[273,39],[276,59],[260,71],[275,155],[339,146],[350,167],[321,249],[306,278],[258,313],[189,336],[124,319],[74,291]],
      eyes:[[105,193,13,12,.2],[177,218,17,14,.23]],mouth:[120,251,.24],
-     wrist:[251,361],paw:[[191,401],[202,377],[228,357],[256,347],[278,354],[296,380],[297,406],[279,416],[224,418],[197,414]],
+     wrist:[251,361],paw:[[192,401],[201,376],[229,355],[257,347],[280,357],[295,379],[294,410],[275,421],[248,428],[218,427],[200,420]],
      cake:[[0,250],[50,254],[88,286],[116,325],[110,402],[186,425],[186,445],[0,445]]}
   ]}
 };
@@ -59,6 +59,24 @@ function cleanPlate(base,poly){
   }
   ctx.putImageData(img,0,0);return result;
 }
+// The nearest edge around the toes is usually still fur. Use the strip of
+// tabletop below the paw for the exposed area, shaded beneath the wrist.
+function tableUnderPaw(base,outline){
+  const bottom=Math.max(...outline.map(p=>p[1]));
+  const c=canvas(base.width,base.height),ctx=c.getContext('2d');
+  const h=Math.min(10,base.height-bottom-2);
+  for(let y=0;y<bottom;y+=h)
+    ctx.drawImage(base,0,bottom+2,c.width,h,0,y,c.width,h);
+  const shade=ctx.createLinearGradient(0,bottom-23,0,bottom);
+  shade.addColorStop(0,'rgba(31,10,6,.93)');
+  shade.addColorStop(1,'rgba(52,17,8,.36)');
+  ctx.fillStyle=shade;ctx.fillRect(0,0,c.width,c.height);
+  const blend=ctx.createLinearGradient(0,bottom-22,0,bottom-10);
+  blend.addColorStop(0,"transparent");blend.addColorStop(1,"black");
+  ctx.globalCompositeOperation="destination-in";ctx.fillStyle=blend;ctx.fillRect(0,0,c.width,c.height);
+  ctx.globalCompositeOperation="destination-over";ctx.drawImage(base,0,0);
+  return c;
+}
 function makeCat(layout,def,i){
   const [X,Y,W,H]=def.box,[iw,ih]=layout.size;
   const c=canvas(W,H),ctx=c.getContext('2d');
@@ -67,7 +85,7 @@ function makeCat(layout,def,i){
   const sx=painting.naturalWidth/iw,sy=painting.naturalHeight/ih;
   b.drawImage(painting,X*sx,Y*sy,W*sx,H*sy,0,0,W,H);
   const head=clipCopy(base,def.head),headClean=cleanPlate(base,def.head);
-  const paw=clipCopy(base,def.paw),pawClean=cleanPlate(base,def.paw);
+  const paw=clipCopy(base,def.paw),pawClean=tableUnderPaw(base,def.paw);
   const foreground=clipCopy(base,def.cake);
   art.insertBefore(c,art.querySelector('.warmth'));
   return {c,ctx,base,head,headClean,foreground,i,eyes:def.eyes,mouth:def.mouth,paw,pawClean,pawOutline:def.paw,wrist:def.wrist,pivot:def.pivot,pose:null,next:performance.now()+1800+i*1100,choice:0};
@@ -157,8 +175,8 @@ function frame(c,name,t){
     path(ctx,c.pawOutline);ctx.clip();
     ctx.drawImage(c.pawClean,0,0);
     ctx.restore();ctx.save();
-    ctx.translate(wrist[0],wrist[1]-lift*7);
-    ctx.rotate(sign*lift*(.12+.09*wave));
+    ctx.translate(wrist[0],wrist[1]-lift*6);
+    ctx.rotate(sign*lift*(.085+.065*wave));
     ctx.drawImage(c.paw,-wrist[0],-wrist[1]);
     ctx.restore();
   }
