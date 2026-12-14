@@ -88,6 +88,22 @@ const motion = matchMedia('(prefers-reduced-motion: reduce)');
 let lang = 'th', currentStar = 0, cardURL, cardOperation = 0, pattern = [];
 let catTimer, catIndex = [0,0], finaleTimer;
 const finalIndex = stars.length;
+// A wish lives only in memory for the current birthday journey.
+let birthdayWish = '';
+function letterParagraphs(index) {
+  const original = words[lang].letters[index];
+  if (index !== finalIndex || !birthdayWish) return original;
+  const reply = lang === 'th' ? [
+    'จักรวาลยังจำคำอธิษฐานของคุณได้นะ',
+    '“' + birthdayWish + '”',
+    'ขอให้สิ่งที่คุณหวังไว้ค่อย ๆ เป็นจริง\nและขอให้ทุกก้าวพาคุณเข้าใกล้ความสุข'
+  ] : [
+    'The universe remembers your wish.',
+    '“' + birthdayWish + '”',
+    'May what you wish for come true, in its own time.\nMay every step bring you closer to happiness.'
+  ];
+  return [...original.slice(0,-1), ...reply, original[original.length-1]];
+}
 const prologue = byId('prologue');
 function dismissOpening() { prologue.hidden = true; }
 if (motion.matches) dismissOpening();
@@ -178,6 +194,7 @@ byId('candle').addEventListener('click',makeWish);
 byId('replay').addEventListener('click',() => {
   if (scene.dataset.scene !== 'stars') return;
   clearTimeout(finaleTimer);
+  birthdayWish = '';
   byId('final-letter').hidden = true;
   byId('choices').classList.remove('gathered');
   sky.reset();
@@ -208,7 +225,7 @@ function showLetter(index) {
   updateProgress();
   gift.style.setProperty('--star',star ? getComputedStyle(star).color : '#ffd273');
   byId('another').textContent = index === finalIndex ? t.finish : t.another;
-  byId('message').replaceChildren(...t.letters[index].map(paragraph => {
+  byId('message').replaceChildren(...letterParagraphs(index).map(paragraph => {
     const p = document.createElement('p');
     p.textContent = paragraph;
     return p;
@@ -268,11 +285,13 @@ byId('keep').addEventListener('click',async () => {
   byId('keep').disabled = true;
   byId('error').hidden = true;
   try {
-    const blob = await renderCard(words[lang].letters[currentStar], currentStar);
+    const paragraphs = letterParagraphs(currentStar);
+    const personalized = currentStar === finalIndex && Boolean(birthdayWish);
+    const blob = await renderCard(paragraphs, currentStar, personalized);
     if (operation !== cardOperation || !gift.open) return;
     cardURL = URL.createObjectURL(blob);
     const img = byId('postcard');
-    img.alt = 'Happy Birthday. ' + words[lang].letters[currentStar].join(' ');
+    img.alt = 'Happy Birthday. ' + paragraphs.join(' ');
     img.src = byId('download').href = cardURL;
     byId('download').download = ['Happy-Birthday-Rose.png','Happy-Birthday-Gold.png','Happy-Birthday-Sky.png','Happy-Birthday-Violet.png','Happy-Birthday-Universe.png'][currentStar];
     byId('letter').hidden = true;
@@ -287,7 +306,36 @@ byId('keep').addEventListener('click',async () => {
 });
 
 // Draw the selected letter on the portrait artwork at print resolution.
-async function renderCard(paragraphs, index) {
+// Wrap personal text without relying on spaces (including Thai and long emoji strings).
+function wrapWishLine(ctx, text, width) {
+  const segment = (s, granularity) => typeof Intl.Segmenter === 'function'
+    ? Array.from(new Intl.Segmenter(lang, {granularity}).segment(s), item => item.segment)
+    : (granularity === 'word' ? s.split(/(\s+)/u) : Array.from(s));
+  const rows = []; let row = '';
+  for (const word of segment(text, 'word')) {
+    if (ctx.measureText(row + word).width <= width) { row += word; continue; }
+    if (row.trim()) rows.push(row.trimEnd());
+    row = '';
+    for (const char of segment(word.trimStart(), 'grapheme')) {
+      if (row && ctx.measureText(row + char).width > width) { rows.push(row); row = ''; }
+      row += char;
+    }
+  }
+  if (row.trim()) rows.push(row.trimEnd());
+  return rows.length ? rows : [''];
+}
+function personalCardLayout(ctx, paragraphs) {
+  let lines, step, gap, height, size;
+  for (size=38; size>=14; size--) {
+    ctx.font = '500 '+size+'px Mali, sans-serif';
+    lines = paragraphs.map(p => p.replace(/\s+/gu,' ').trim()).map(p => wrapWishLine(ctx,p,850));
+    step = size*1.55; gap = size*.62;
+    height = (lines.flat().length-1)*step + (lines.length-1)*gap;
+    if (height <= 545) break;
+  }
+  return {lines,step,gap,size:Math.max(14,size),height};
+}
+async function renderCard(paragraphs, index, personalized = false) {
   const art = new Image();
   art.src = './assets/portrait.webp';
   await Promise.all([art.decode(), document.fonts.load('670 124px Dancing'), document.fonts.load('500 36px Mali')]);
@@ -328,6 +376,16 @@ async function renderCard(paragraphs, index) {
   ctx.font = '670 116px Dancing';
   ctx.fillText('Happy Birthday',540,345,690);
 
+  if (personalized) {
+    const {lines,step,gap,size,height}=personalCardLayout(ctx,paragraphs);
+    ctx.font='500 '+size+'px Mali, sans-serif';
+    let y=690-height/2;
+    lines.forEach((part,i)=>{
+      ctx.fillStyle=(i===lines.length-1||i===lines.length-3)?tone:'#fff7df';
+      part.forEach(line=>{ctx.fillText(line,540,y);y+=step;});
+      y+=gap;
+    });
+  } else {
   const lines = paragraphs.map(p => p.split('\n'));
   const count = lines.flat().length;
   const step = Math.min(69,437/count);
@@ -344,6 +402,8 @@ async function renderCard(paragraphs, index) {
     });
     y += 26;
   });
+
+  }
 
   ctx.translate(546,1197);
   const halo = ctx.createRadialGradient(0,-29,1,0,-29,138);

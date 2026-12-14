@@ -28,7 +28,7 @@ function open(title,description){
 function closeButton(label=tr('ปิด','Close')){action(label,()=>dialog.close(),'extra-close');}
 dialog.addEventListener('close',()=>{
   sky.pause(false);
-  if(pendingWish){pendingWish=false;makeWish();return;}
+  if(pendingWish){pendingWish=false;birthdayWish='';makeWish();return;}
   if(previousFocus instanceof HTMLElement && !previousFocus.hidden)previousFocus.focus({preventScroll:true});
 });
 function field(tag,placeholder,label,max){
@@ -39,8 +39,9 @@ function saveFile(filename,blob){
   const url=URL.createObjectURL(blob), a=document.createElement('a');a.href=url;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
 }
 function sendWish(value){
+  birthdayWish=value.trim().slice(0,400);
   pendingWish=false;dialog.close();makeWish();
-  if(!value.trim())return;
+  if(!birthdayWish)return;
   el('extra-lantern')?.remove();clearTimeout(lanternTimer);
   const lamp=node('div');lamp.id='extra-lantern';lamp.setAttribute('aria-hidden','true');lamp.append(node('span','✦'),node('span',tr('ขอให้เป็นจริงนะ','May it come true.')));
   root.append(lamp);lanternTimer=setTimeout(()=>lamp.remove(),2700);

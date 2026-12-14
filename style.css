@@ -404,7 +404,7 @@ h1 { transform: rotate(-3deg); text-shadow: 0 3px 4px #0a1632, 0 0 21px #ffc14b3
 .seal svg { width: 2.9em; height: 2.9em; transform: rotate(-9deg); filter: drop-shadow(0 2px 1px #a56d4147) }
 #letter-title { font-size: 2.85em; color: var(--ink); transform: rotate(-2deg) }
 #letter .flourish { color: #cf8852; margin: .75em auto .8em; width: 8em }
-#message { line-height: 1.8; text-wrap: balance; white-space: pre-line }
+#message { line-height: 1.8; text-wrap: balance; white-space: pre-line; overflow-wrap: anywhere }
 #message p+p { margin-top: 1em }
 #message p:last-child { color: #934d36; -webkit-text-stroke: .2px }
 #keep { margin-top: 1.35em }
