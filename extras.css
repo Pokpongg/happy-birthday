@@ -1,0 +1,27 @@
+
+#birthday-extra { position:fixed; inset:0; margin:auto; width:min(92vw,520px); max-height:88dvh; overflow:auto; padding:clamp(18px,4vw,32px); border:1px solid #e7c68a88; border-radius:24px; background:linear-gradient(150deg,#17234c,#10182e); color:#fff3cb; text-align:center; box-shadow:0 16px 80px #03091ba0; }
+#birthday-extra::backdrop {background:#070e25a8; backdrop-filter:blur(5px)}
+#birthday-extra h2 {font-size:clamp(20px,5vw,29px); margin:0 0 .6em}
+#birthday-extra p {margin:.6em 0; white-space:pre-line}
+#birthday-extra textarea,#birthday-extra input {width:100%; background:#090f27; color:#fff3cb; border:1px solid #d4b98788; border-radius:12px; padding:12px; font:inherit; margin:.5em 0; resize:vertical; }
+#birthday-extra textarea {min-height:105px; max-height:35dvh}
+#birthday-extra button {padding:.6em 1em; border:1px solid #e7c68a88; border-radius:22px; margin:5px; min-height:44px; background:#ffffff0b}
+#birthday-extra button:hover {background:#ffffff20}
+#birthday-extra button:focus-visible,#birthday-extra input:focus-visible,#birthday-extra textarea:focus-visible {outline:2px solid #ffd77e;outline-offset:2px}
+#birthday-extra .extra-close {display:block;margin:12px auto 0; border-color:transparent; text-decoration:underline}
+#birthday-extra .extra-note {font-size:.82em;color:#ddd4c7}
+#birthday-extra .extra-symbol {font-size:42px;line-height:1.3;color:#ffd77e}
+#extra-menu {position:absolute; z-index:4; top:max(var(--edge),env(safe-area-inset-top)); left:max(var(--edge),env(safe-area-inset-left)); width:auto; padding:0 14px; font-size:14px; max-width:45vw;}
+#extra-dawn {position:absolute;inset:0;z-index:2;pointer-events:none;opacity:0;background:linear-gradient(180deg,#f4a48330 0%,#ffc16a55 48%,#ffe6a234 67%,transparent 100%);transition:opacity 5s ease;}
+#scene.extra-morning #extra-dawn {opacity:1}
+#extra-lantern {position:absolute;z-index:4;left:50%;top:52%;max-width:75%;pointer-events:none;display:grid;justify-items:center;gap:5px;color:#fff5c5;text-shadow:0 0 12px #ffb64d;transform:translate(-50%,0);animation:extra-float 2.65s ease-out both;}
+#extra-lantern span:first-child {font-size:42px;filter:drop-shadow(0 0 15px #ffc15a)}
+@keyframes extra-float {0%{opacity:0;transform:translate(-50%,15px) scale(.8)} 18%{opacity:1} 75%{opacity:1} 100%{opacity:0;transform:translate(-50%,-44vh) scale(.35)}}
+#extra-map {display:block;position:relative;width:100%;height:clamp(160px,43vw,235px);border-radius:15px;background:radial-gradient(ellipse at center,#263660,#0b132e);overflow:hidden;touch-action:none;margin:10px 0;}
+#extra-map svg {position:absolute;inset:0;width:100%;height:100%;pointer-events:none;}
+#birthday-extra .extra-dot {position:absolute;transform:translate(-50%,-50%);width:32px;height:32px;min-height:0;padding:0;margin:0;border:0;background:none;color:#ffe4a2;font-size:24px;touch-action:none;}
+#birthday-extra .extra-dot.chosen {color:#fff; text-shadow:0 0 12px #ffd473}
+.extra-waving {display:flex;justify-content:center;gap:24px;font-size:40px;margin:8px}
+.extra-waving span {display:inline-block;animation:extra-wave 1.4s ease-in-out 3 alternate}
+@keyframes extra-wave {50%{transform:rotate(-13deg) translateY(-5px)} 100%{transform:rotate(9deg)}}
+@media(prefers-reduced-motion:reduce){#extra-dawn{transition:none}#extra-lantern,.extra-waving span{animation:none}#extra-lantern{top:25%}}
