@@ -99,7 +99,7 @@ function birthdayMusic(change) {
     toggle() { muted = playing; if (playing) stop(); else start(.1); },
     wish() { if (!muted && !playing) start(.8); },
     chime(index) {
-      if (playing) ring([81,84,86][index],context.currentTime+.02,.058);
+      if (playing) ring([81,84,86,89,93][index] || 81,context.currentTime+.02,.058);
     }
   };
 }

@@ -3,9 +3,10 @@ const words = {
     greeting: 'ดีจังที่โลกใบนี้มีคุณอยู่ด้วย',
     blow: 'อธิษฐานแล้วเป่าเทียน', replay: 'จุดเทียนอีกครั้ง',
     sky: 'คืนนี้ยกดาวทั้งฟ้าให้คุณเลย',
-    select: 'ลองแตะดาวสักดวงสิ มีจดหมายซ่อนอยู่',
-    finale: 'ขอบคุณที่เกิดมานะ', lastLine: 'ขอให้โลกใจดีกับคุณในทุก ๆ วันจากนี้',
-    star0: 'เปิดจดหมายจากดาวสีชมพู', star1: 'เปิดจดหมายจากดาวสีทอง', star2: 'เปิดจดหมายจากดาวสีฟ้า',
+    select: 'เก็บดาวทั้งสี่ดวง แต่ละดวงมีคำอวยพรซ่อนอยู่',
+    collected: 'เก็บดาวแล้ว', finalLetter: 'จดหมายจากจักรวาล', finish: 'กลับไปดูดาว',
+    finale: 'Happy Birthday', lastLine: 'ขอให้โลกใจดีกับคุณในทุก ๆ วันจากนี้',
+    star0: 'เปิดจดหมายจากดาวสีชมพู — ความรัก', star1: 'เปิดจดหมายจากดาวสีทอง — ความฝัน', star2: 'เปิดจดหมายจากดาวสีฟ้า — ความสุข', star3: 'เปิดจดหมายจากดาวสีม่วง — การให้อภัยตัวเอง',
     read: 'อ่านแล้ว', close: 'ปิด', back: 'กลับไปอ่านจดหมาย', another: 'เลือกดาวอีกดวง',
     keep: 'เก็บการ์ดเป็นรูป', photo: 'ภาพการ์ดวันเกิด', save: 'ดาวน์โหลดรูป',
     saveTip: 'บนมือถือ แตะรูปค้างไว้เพื่อบันทึกได้เลย',
@@ -25,22 +26,25 @@ const words = {
       [
         'ถ้าคุณตอนเด็กได้นั่งข้าง ๆ\nแล้วเป่าเทียนด้วยกันคืนนี้',
         'คงมีเรื่องให้เล่ากันเต็มไปหมดเลยเนอะ\nว่าผ่านอะไรมาบ้าง\nกว่าจะโตมาถึงวันนี้',
-        'อย่าลืมบอกตัวเองด้วยนะ\nว่าโตมาได้เก่งมากเลย'
+        'ขอให้ความฝันที่ยังอยู่ในใจ\nค่อย ๆ เป็นจริงในจังหวะของคุณเอง'
       ],
       [
         'ขอให้ปีนี้มีหลาย ๆ วันที่คุณ\nมองนาฬิกาแล้วแอบคิดว่า',
         '“อยากให้วันนี้ยาวกว่านี้อีกนิดจัง”',
         'แล้วพอตื่นมาในเช้าวันถัดไป\nก็มีเรื่องดี ๆ รออยู่อีก'
-      ]
+      ],
+      ['ไม่จำเป็นต้องทำทุกอย่างให้ถูกเสมอไป', 'ขอให้คุณให้อภัยตัวเอง\nสำหรับวันที่ทำได้เพียงเท่าที่ไหว', 'และเริ่มต้นใหม่ได้เสมอ\nโดยไม่ต้องโทษตัวเอง'],
+      ['ในบรรดาดาวนับไม่ถ้วน\nและเรื่องราวมากมายในจักรวาล', 'ดีจังที่มีเรื่องราวของคุณอยู่ด้วย\nขอให้ปีนี้ได้เป็นตัวเองอย่างสบายใจ', 'ขอให้ได้รับความรักที่อบอุ่น\nและมีวันที่อยากจดจำอีกมากมาย', 'สุขสันต์วันเกิดนะ ✦']
     ]
   },
   en: {
     greeting: 'So glad you’re in this world.',
     blow: 'Make a wish & blow', replay: 'Light the candle again',
     sky: 'Tonight, the whole sky is yours.',
-    select: 'Pick a star. Each one holds a letter.',
-    finale: 'So glad you were born.', lastLine: 'May the world be kind to you, every day.',
-    star0: 'Open the pink star’s letter', star1: 'Open the gold star’s letter', star2: 'Open the blue star’s letter',
+    select: 'Collect four stars. Each holds a wish for you.',
+    collected: 'Stars collected', finalLetter: 'A letter from the universe', finish: 'Back to the stars',
+    finale: 'Happy Birthday', lastLine: 'May the world be kind to you, every day.',
+    star0: 'Open the pink star — love', star1: 'Open the gold star — dreams', star2: 'Open the blue star — happiness', star3: 'Open the violet star — self-forgiveness',
     read: 'Already read', close: 'Close', back: 'Back to the letter', another: 'Pick another star',
     keep: 'Keep this card', photo: 'Birthday card', save: 'Download',
     saveTip: 'On a phone, touch and hold the picture to save it.',
@@ -60,13 +64,15 @@ const words = {
       [
         'Imagine the kid you used to be\nsitting right beside you tonight,\nhelping you blow out that candle.',
         'Think of all the stories you could tell\nabout how you got here.',
-        'I hope you’re proud of how far\nyou’ve come.'
+        'May the dreams you still carry\ncome true, in your own time.'
       ],
       [
         'May this year bring you plenty of days\nwhen you glance at the clock and think,',
         '“I wish today could last a little longer.”',
         'And when you wake up tomorrow,\nmay there be something lovely\nwaiting for you all over again.'
-      ]
+      ],
+      ['You don’t have to get everything right.', 'May you forgive yourself\nfor the days you could only do your best.', 'You can always begin again\nwithout blaming yourself.'],
+      ['Among countless stars\nand all the stories in the universe,', 'I’m glad yours is one of them.\nMay you feel free to be yourself this year.', 'May love be gentle with you,\nand may you find many days worth remembering.', 'Happy birthday ✦']
     ]
   }
 };
@@ -80,7 +86,16 @@ const sound = byId('sound');
 const sky = birthdaySky(byId('sky'), byId('wick'));
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
 let lang = 'th', currentStar = 0, cardURL, cardOperation = 0, pattern = [];
-let catTimer, catIndex = [0,0];
+let catTimer, catIndex = [0,0], finaleTimer;
+const finalIndex = stars.length;
+const prologue = byId('prologue');
+function dismissOpening() { prologue.hidden = true; }
+if (motion.matches) dismissOpening();
+else { setTimeout(dismissOpening, 3600); prologue.addEventListener('pointerdown', dismissOpening); }
+motion.addEventListener('change', () => { if (motion.matches) dismissOpening(); });
+function updateProgress() {
+  byId('progress').textContent = words[lang].collected + ' · ' + stars.filter(s=>s.classList.contains('visited')).length + '/' + stars.length;
+}
 
 function labelSound(playing) {
   sound.setAttribute('aria-pressed',String(playing));
@@ -105,6 +120,7 @@ function translate() {
     node.setAttribute('aria-label', t[node.dataset.label] + visited);
   });
   labelSound(sound.getAttribute('aria-pressed') === 'true');
+  updateProgress();
 }
 byId('language').addEventListener('click',() => {
   clearCats();
@@ -137,6 +153,7 @@ scene.addEventListener('pointerdown',e => {
 
 function makeWish() {
   if (scene.dataset.scene !== 'wish') return;
+  dismissOpening();
   clearCats();
   byId('blow').disabled = true;
   byId('candle').hidden = true;
@@ -160,6 +177,9 @@ byId('blow').addEventListener('click',makeWish);
 byId('candle').addEventListener('click',makeWish);
 byId('replay').addEventListener('click',() => {
   if (scene.dataset.scene !== 'stars') return;
+  clearTimeout(finaleTimer);
+  byId('final-letter').hidden = true;
+  byId('choices').classList.remove('gathered');
   sky.reset();
   clearCats();
   scene.dataset.scene = 'wish';
@@ -178,11 +198,16 @@ byId('replay').addEventListener('click',() => {
 function showLetter(index) {
   clearCats();
   currentStar = index;
+  clearTimeout(finaleTimer);
   const star = stars[index];
-  star.classList.add('visited');
   const t = words[lang];
-  star.setAttribute('aria-label',t['star'+index] + ' · ' + t.read);
-  gift.style.setProperty('--star',getComputedStyle(star).color);
+  if (star) {
+    star.classList.add('visited');
+    star.setAttribute('aria-label',t['star'+index] + ' · ' + t.read);
+  }
+  updateProgress();
+  gift.style.setProperty('--star',star ? getComputedStyle(star).color : '#ffd273');
+  byId('another').textContent = index === finalIndex ? t.finish : t.another;
   byId('message').replaceChildren(...t.letters[index].map(paragraph => {
     const p = document.createElement('p');
     p.textContent = paragraph;
@@ -203,6 +228,7 @@ function showPaper() {
   gift.scrollTop = 0;
 }
 stars.forEach((star,i) => star.addEventListener('click',() => showLetter(i)));
+byId('final-letter').addEventListener('click',()=>showLetter(finalIndex));
 for (const id of ['close','another','done']) byId(id).addEventListener('click',() => gift.close());
 gift.addEventListener('click',event => {
   const rect = gift.getBoundingClientRect();
@@ -212,12 +238,17 @@ gift.addEventListener('click',event => {
 gift.addEventListener('close',() => {
   cardOperation++;
   sky.pause(false);
-  stars[currentStar].focus({preventScroll:true});
+  (stars[currentStar] || byId('final-letter')).focus({preventScroll:true});
   if (!scene.classList.contains('complete') && stars.every(star => star.classList.contains('visited'))) {
     scene.classList.add('complete');
     translate();
     byId('status').textContent = words[lang].finale + ' ' + words[lang].lastLine;
-    sky.finale();
+    byId('choices').classList.add('gathered');
+    byId('final-letter').hidden = false;
+    sky.finale(byId('star-title'));
+    finaleTimer = setTimeout(() => {
+      if (scene.classList.contains('complete') && !gift.open) showLetter(finalIndex);
+    }, motion.matches ? 0 : 2350);
   }
   clearImage();
 });
@@ -243,7 +274,7 @@ byId('keep').addEventListener('click',async () => {
     const img = byId('postcard');
     img.alt = 'Happy Birthday. ' + words[lang].letters[currentStar].join(' ');
     img.src = byId('download').href = cardURL;
-    byId('download').download = ['Happy-Birthday-Rose.png','Happy-Birthday-Gold.png','Happy-Birthday-Sky.png'][currentStar];
+    byId('download').download = ['Happy-Birthday-Rose.png','Happy-Birthday-Gold.png','Happy-Birthday-Sky.png','Happy-Birthday-Violet.png','Happy-Birthday-Universe.png'][currentStar];
     byId('letter').hidden = true;
     byId('souvenir').hidden = false;
     gift.setAttribute('aria-labelledby','photo-title');
@@ -265,7 +296,7 @@ async function renderCard(paragraphs, index) {
   c.width = 1080;
   c.height = 1920;
   ctx.drawImage(art,0,0,c.width,c.height);
-  const tone = ['#ffb39e','#ffd579','#9de9f4'][index];
+  const tone = ['#ffb39e','#ffd579','#9de9f4','#d7b6ff','#ffd579'][index];
   for (const [x,y,s] of pattern) {
     const px = 36 + x * 1008, py = 100 + y * 830;
     if (px > 130 && px < 950 && py > 175) continue;

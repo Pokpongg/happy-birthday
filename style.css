@@ -543,3 +543,42 @@ noscript { position: absolute; bottom: 3%; width: 100%; left: 0; z-index: 5; bac
   .cat.speaks .bubble { animation: none !important }
   #scene:not([data-scene=wish]) #wick { visibility: hidden }
 }
+
+/* The Universe Celebrates You — a short, skippable night-sky overture. */
+#prologue { position:absolute; inset:0; z-index:5; overflow:hidden; background:#040a1c; animation:opening-fade 3.6s ease both; cursor:pointer; }
+.opening-stars { position:absolute; inset:0; }
+.opening-stars i { position:absolute; top:var(--py); left:var(--px); width:3px; height:3px; background:#ffe2a0; border-radius:50%; box-shadow:0 0 8px #ffd384; animation:opening-glint 1.4s var(--delay) both; }
+.opening-stars i:nth-child(5n) { width:5px; height:5px; }
+.procession { position:absolute; width:clamp(160px,35vw,360px); left:50%; top:62%; transform:translate(-50%,-50%); animation:march-in 2.4s .3s ease both; }
+.procession svg { width:100%; height:auto; filter:drop-shadow(0 0 12px #ffce8350); }
+.march-cat { transform-box:fill-box; }
+@keyframes opening-glint { from {opacity:0; scale:.1} to {opacity:1; scale:1} }
+@keyframes march-in { 0% {opacity:0; translate:-65vw 0} 12% {opacity:1} 30% {translate:-28vw -5px} 44% {translate:-19vw 0} 58% {translate:-10vw -5px} 72%,100% {opacity:1; translate:0 0} }
+@keyframes opening-fade { 0%,72% {opacity:1} 100% {opacity:0; visibility:hidden} }
+#choices { gap:clamp(8px,4vw,55px); }
+.choice:nth-child(4) { color:#d7b6ff; --angle:-8deg; top:calc(1.6 * var(--vh)); }
+.choice:nth-child(4) svg { animation-delay:-.8s; }
+#progress { font-size:clamp(12px,1.5vw,16px) !important; margin-top:.6em !important; color:#ffe5b6 !important; }
+#final-letter { pointer-events:auto; width:auto; height:auto; min-height:40px; padding:.45em 1.1em; margin:.6em auto 0; font-size:clamp(13px,1.6vw,18px); animation:rise .7s both; }
+.complete #star-title { font:670 clamp(42px,7vw,90px)/1.12 Dancing, cursive; animation:universe-title 2.25s both; }
+.complete #choices { margin-top:clamp(6px,1.6vh,18px); }
+.complete .choice { width:clamp(34px,7vw,85px); }
+.complete #constellation p { margin-top:.3em; }
+.complete #progress { display:none; }
+@keyframes universe-title { 0%,65% {opacity:0} 100% {opacity:1} }
+@media (max-aspect-ratio:4/5) {
+  #choices { gap:3vw; margin-top:2.6vh; }
+  .choice { width:18vw; }
+  .complete .choice { width:12vw; }
+  .complete #star-title { font-size:12vw; }
+  #final-letter { font-size:14px; }
+}
+@media (max-height:580px) and (orientation:landscape) {
+  #choices { margin-top:0; gap:2vw; }
+  .choice { width:clamp(38px,12vh,65px); }
+  .complete .choice { width:clamp(30px,9vh,48px); }
+  .complete #star-title { font-size:clamp(26px,8vh,44px); }
+  #final-letter { min-height:32px; font-size:12px; margin-top:3px; padding:.25em .8em; }
+  #progress { margin-top:.2em !important; }
+}
+@media (prefers-reduced-motion:reduce) { #prologue { display:none; } }

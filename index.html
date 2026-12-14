@@ -14,10 +14,10 @@
   <link rel="icon" type="image/svg+xml" href="./assets/star.svg">
   <link rel="preload" href="./assets/DancingScript.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="./assets/Mali.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./style.css">
-  <script defer src="./music.js"></script>
-  <script defer src="./sky.js"></script>
-  <script defer src="./birthday.js"></script>
+  <link rel="stylesheet" href="./style.css?v=universe">
+  <script defer src="./music.js?v=universe"></script>
+  <script defer src="./sky.js?v=universe"></script>
+  <script defer src="./birthday.js?v=universe"></script>
 </head>
 <body>
   <svg aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg">
@@ -76,6 +76,16 @@
       <button type="button" class="spot cat cream" data-label="cream"><span class="bubble"></span></button>
     </div>
     <canvas aria-hidden="true" id="sky"></canvas>
+    <div id="prologue" aria-hidden="true">
+      <div class="opening-stars"><i style="--px:11%;--py:5%;--delay:0s"></i><i style="--px:84%;--py:42%;--delay:0.12s"></i><i style="--px:57%;--py:15%;--delay:0.24s"></i><i style="--px:30%;--py:52%;--delay:0.36s"></i><i style="--px:3%;--py:25%;--delay:0.48s"></i><i style="--px:76%;--py:62%;--delay:0.6s"></i><i style="--px:49%;--py:35%;--delay:0.72s"></i><i style="--px:22%;--py:8%;--delay:0.84s"></i><i style="--px:95%;--py:45%;--delay:0.96s"></i><i style="--px:68%;--py:18%;--delay:1.08s"></i><i style="--px:41%;--py:55%;--delay:1.2s"></i><i style="--px:14%;--py:28%;--delay:1.3199999999999998s"></i><i style="--px:87%;--py:1%;--delay:0s"></i><i style="--px:60%;--py:38%;--delay:0.12s"></i><i style="--px:33%;--py:11%;--delay:0.24s"></i><i style="--px:6%;--py:48%;--delay:0.36s"></i><i style="--px:79%;--py:21%;--delay:0.48s"></i><i style="--px:52%;--py:58%;--delay:0.6s"></i><i style="--px:25%;--py:31%;--delay:0.72s"></i><i style="--px:98%;--py:4%;--delay:0.84s"></i><i style="--px:71%;--py:41%;--delay:0.96s"></i><i style="--px:44%;--py:14%;--delay:1.08s"></i><i style="--px:17%;--py:51%;--delay:1.2s"></i><i style="--px:90%;--py:24%;--delay:1.3199999999999998s"></i><i style="--px:63%;--py:61%;--delay:0s"></i><i style="--px:36%;--py:34%;--delay:0.12s"></i><i style="--px:9%;--py:7%;--delay:0.24s"></i><i style="--px:82%;--py:44%;--delay:0.36s"></i><i style="--px:55%;--py:17%;--delay:0.48s"></i><i style="--px:28%;--py:54%;--delay:0.6s"></i><i style="--px:1%;--py:27%;--delay:0.72s"></i><i style="--px:74%;--py:0%;--delay:0.84s"></i><i style="--px:47%;--py:37%;--delay:0.96s"></i><i style="--px:20%;--py:10%;--delay:1.08s"></i><i style="--px:93%;--py:47%;--delay:1.2s"></i><i style="--px:66%;--py:20%;--delay:1.3199999999999998s"></i></div>
+      <div class="procession">
+        <svg viewBox="0 0 240 100" aria-hidden="true">
+          <g class="march-cat" transform="translate(2 12)" fill="#f1a66b" stroke="#ffdfae" stroke-width="2" stroke-linejoin="round"><path d="M22 55Q-1 53 7 36" fill="none" stroke-linecap="round" stroke-width="5"/><ellipse cx="31" cy="52" rx="24" ry="15"/><path d="M38 37 34 16 49 26 63 26 74 16 72 40Q70 56 54 56T38 37Z"/><path d="M20 61v13m22-13v13" fill="none" stroke-linecap="round" stroke-width="5"/><circle cx="48" cy="38" r="2" fill="#17213d" stroke="none"/><circle cx="64" cy="38" r="2" fill="#17213d" stroke="none"/></g>
+          <g transform="translate(83 13)"><rect x="0" y="54" width="74" height="8" rx="4" fill="#e2b275"/><rect x="8" y="31" width="58" height="23" rx="5" fill="#e5a1a2"/><path d="M8 38Q16 48 24 38Q32 48 40 38Q48 48 56 38Q62 44 66 38V31H8Z" fill="#fff0cf"/><rect x="34" y="15" width="5" height="17" rx="2" fill="#fff0cf"/><path d="M36 14Q27 12 36 0Q45 12 36 14" fill="#ffd16f"/></g>
+          <g class="march-cat" transform="translate(238 12) scale(-1 1)" fill="#fff1dc" stroke="#f6ceaa" stroke-width="2" stroke-linejoin="round"><path d="M22 55Q-1 53 7 36" fill="none" stroke-linecap="round" stroke-width="5"/><ellipse cx="31" cy="52" rx="24" ry="15"/><path d="M38 37 34 16 49 26 63 26 74 16 72 40Q70 56 54 56T38 37Z"/><path d="M20 61v13m22-13v13" fill="none" stroke-linecap="round" stroke-width="5"/><circle cx="48" cy="38" r="2" fill="#17213d" stroke="none"/><circle cx="64" cy="38" r="2" fill="#17213d" stroke="none"/></g>
+        </svg>
+      </div>
+    </div>
     <header class="tools">
       <button id="sound" class="glass" type="button" aria-pressed="false">
         <svg aria-hidden="true" class="icon"><use href="#note"/></svg>
@@ -101,7 +111,10 @@
         <button class="choice" type="button" data-label="star0"><svg aria-hidden="true"><use href="#star"/></svg></button>
         <button class="choice" type="button" data-label="star1"><svg aria-hidden="true"><use href="#star"/></svg></button>
         <button class="choice" type="button" data-label="star2"><svg aria-hidden="true"><use href="#star"/></svg></button>
+        <button class="choice" type="button" data-label="star3"><svg aria-hidden="true"><use href="#star"/></svg></button>
       </div>
+      <p id="progress" aria-live="polite"></p>
+      <button id="final-letter" class="glass" type="button" data-text="finalLetter" hidden></button>
     </section>
     <div class="actions">
       <button type="button" id="blow" class="pill">

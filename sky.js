@@ -4,7 +4,7 @@ function birthdaySky(canvas, wick) {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   const tau = 2 * Math.PI;
   let w, h, unit, origin, frame, last = 0, start = -Infinity, paused = false;
-  let bursts = [], taps = [];
+  let bursts = [], taps = [], gathering = null;
   const stars = Array.from({ length: 82 }, (_,i) => ({
     x: Math.random(), y: Math.random() * .54,
     r: i % 9 ? .55 + Math.random() * .94 : 1.7 + Math.random() * 2.7,
@@ -44,7 +44,8 @@ function birthdaySky(canvas, wick) {
     for (const s of stars) {
       const brightness = .5 + .5 * Math.sin(s.phase + t * s.speed);
       const center = Math.abs(s.x - .5) < .29 && s.y < .4;
-      ctx.globalAlpha = (.13 + .78 * brightness) * (center ? .35 : 1);
+      const wave = Math.max(0, 1-Math.abs((t*1000-start)-1200)/1100);
+      ctx.globalAlpha = Math.min(1,(.13 + .78 * brightness) * (center ? .35 : 1) + wave*.75);
       glint(w * s.x, h * s.y, s.r * (.55 + .5 * brightness), '#ffe19e');
     }
     if (reduce.matches) return;
@@ -138,18 +139,48 @@ function birthdaySky(canvas, wick) {
     }
   }
 
+  // Sample text into a constellation; stars fly in, then reveal the real heading.
+  function gather(title) {
+    const rect = title.getBoundingClientRect(), base = canvas.getBoundingClientRect();
+    const width = Math.min(rect.width*.85, unit*.84), height = Math.max(24, Math.min(rect.height, unit*.12));
+    const off = document.createElement('canvas');
+    off.width = Math.ceil(width); off.height = Math.ceil(height);
+    const ink = off.getContext('2d');
+    ink.font = 'bold '+Math.floor(height*.88)+'px Georgia';
+    ink.textAlign = 'center'; ink.textBaseline = 'middle'; ink.fillStyle = '#fff';
+    ink.fillText('Happy Birthday', width/2, height/2, width);
+    const data = ink.getImageData(0,0,off.width,off.height).data;
+    const points = [], step = Math.max(3,Math.round(width/125));
+    for(let y=0;y<off.height;y+=step) for(let x=0;x<off.width;x+=step) {
+      if(data[(y*off.width+x)*4+3]>140) points.push({
+        x: (rect.left-base.left+rect.width/2-width/2+x)/w,
+        y: (rect.top-base.top+rect.height/2-height/2+y)/h,
+        sx:Math.random(),sy:Math.random()*.58
+      });
+    }
+    gathering = {time:performance.now(),points};
+  }
+  function drawGather(now) {
+    if(!gathering) return;
+    const elapsed = now-gathering.time;
+    if(elapsed>2250) { gathering=null; return; }
+    const p=Math.min(1,elapsed/1350), e=1-Math.pow(1-p,3);
+    ctx.globalAlpha=Math.min(1,elapsed/220)*Math.min(1,(2250-elapsed)/420);
+    for(const s of gathering.points) glint(w*(s.sx+(s.x-s.sx)*e),h*(s.sy+(s.y-s.sy)*e),1.45,'#ffe6a5');
+  }
   function draw(now) {
     ctx.clearRect(0,0,w,h);
     night(now / 1000);
     if (!reduce.matches) {
       trail((now - start) / 1000);
       fireworks(now);
+      drawGather(now);
     }
     ctx.globalAlpha = 1;
   }
 
   function tick(now) {
-    const step = now - start < 4400 || taps.length ? 16 : 50;
+    const step = now - start < 4400 || taps.length || gathering || bursts.length ? 16 : 50;
     if (now - last >= step) {
       draw(now);
       last = now;
@@ -170,8 +201,9 @@ function birthdaySky(canvas, wick) {
   resume();
 
   return {
-    finale() {
+    finale(title) {
       if (reduce.matches) return;
+      if(title) gather(title);
       const now = performance.now();
       burst(now + 100,.13,.17,'#ffd384',true,.5);
       burst(now + 450,.87,.17,'#ffc091',true,.5);
@@ -188,7 +220,7 @@ function birthdaySky(canvas, wick) {
     sprinkle(x, y) {
       if (!reduce.matches) taps = [...taps.slice(-5), {x, y, time: performance.now()}];
     },
-    reset() { start = -Infinity; bursts = []; taps = []; },
+    reset() { start = -Infinity; bursts = []; taps = []; gathering = null; },
     pause(value) { paused = value; resume(); }
   };
 }
