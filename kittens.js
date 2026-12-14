@@ -1,4 +1,4 @@
-// Independent raster cut-outs, rigid joint poses and newly drawn facial/paw frames.
+// Independent raster cut-outs, rigid joint poses and painted paws and animated facial details.
 // No spatial pixel warping. The untouched original painting remains the resting frame.
 (() => {
 'use strict';
@@ -6,21 +6,38 @@ const painting=document.getElementById('painting'), art=document.querySelector('
 const buttons=[...document.querySelectorAll('.cat')], extra=document.getElementById('birthday-extra');
 if(!painting||!art||!scene||buttons.length!==2)return;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+// Trace each source at native resolution. Coordinates below are relative to
+// the upper left of the crop, including the wrist joint and cake occlusion.
 const layouts={
   landscape:{size:[1536,1024],cats:[
-    {box:[315,415,405,395],cat:[[335,775],[344,703],[379,657],[396,603],[396,545],[420,534],[456,548],[464,475],[444,462],[445,444],[470,435],[491,449],[490,470],[558,526],[582,488],[600,475],[614,488],[628,540],[650,562],[672,600],[677,627],[658,657],[642,677],[638,715],[631,749],[629,780],[580,788],[537,782],[484,790],[441,785],[389,783]],head:[[389,650],[393,546],[417,530],[456,550],[464,474],[441,461],[440,447],[468,431],[494,448],[490,474],[556,524],[580,488],[601,473],[616,491],[629,540],[654,566],[677,600],[681,631],[660,661],[626,692],[573,724],[516,733],[462,718],[416,689]],pivot:[523,691],eyes:[[555,614,16,12,-.22],[621,588,12,11,-.22]],mouth:[606,636],paw:[505,754,48,36],cake:[[637,690],[641,677],[657,665],[680,646],[695,631],[716,638],[720,810],[565,810],[566,791],[595,780],[637,771]]},
-    {box:[815,420,365,390],cat:[[850,776],[875,716],[867,660],[861,624],[878,580],[902,548],[917,504],[934,489],[949,500],[972,539],[1036,477],[1039,450],[1059,437],[1081,445],[1086,465],[1071,485],[1076,564],[1100,557],[1135,553],[1145,570],[1137,620],[1111,655],[1131,697],[1150,735],[1155,775],[1105,783],[1047,790],[990,780],[947,788],[902,781]],head:[[857,658],[859,612],[881,568],[904,544],[916,507],[933,485],[949,500],[972,540],[1036,477],[1037,449],[1059,435],[1082,443],[1087,467],[1070,485],[1077,564],[1106,555],[1136,550],[1147,570],[1139,619],[1115,656],[1081,692],[1021,717],[962,712],[907,686]],pivot:[1010,687],eyes:[[921,592,12,11,.2],[986,614,15,12,.2]],mouth:[938,635],paw:[1035,752,47,34],cake:[[815,635],[841,632],[861,646],[874,667],[895,686],[898,771],[929,784],[968,800],[968,810],[815,810]]}
+    {box:[320,410,400,395],pivot:[202,298],
+     head:[[86,252],[91,218],[78,139],[89,124],[139,142],[145,61],[122,54],[130,33],[151,26],[171,39],[168,56],[242,108],[278,65],[296,81],[311,138],[336,164],[352,206],[340,248],[304,283],[234,316],[174,311],[116,286]],
+     eyes:[[234,205,16,13,-.2],[301,181,12,12,-.22]],mouth:[287,235,-.24],
+     wrist:[166,325],paw:[[132,363],[143,339],[173,321],[199,320],[218,334],[228,356],[220,374],[196,380],[154,377]],
+     cake:[[314,306],[328,269],[352,250],[375,223],[400,214],[400,395],[225,395],[244,376],[313,356]]},
+    {box:[800,410,370,395],pivot:[211,293],
+     head:[[58,227],[67,186],[104,139],[120,82],[135,76],[157,108],[236,58],[236,40],[256,28],[282,38],[286,58],[267,71],[276,149],[337,141],[344,160],[322,223],[308,262],[261,293],[196,315],[132,301],[84,269]],
+     eyes:[[122,182,12,12,.2],[187,205,16,13,.2]],mouth:[135,235,.24],
+     wrist:[240,326],paw:[[177,358],[187,337],[210,322],[238,319],[262,335],[277,362],[261,376],[215,380],[184,374]],
+     cake:[[0,216],[33,226],[66,253],[96,277],[97,356],[170,381],[170,395],[0,395]]}
   ]},
-  portrait:{size:[928,1648],cats:[
-    {box:[45,910,410,430],cat:[[62,1307],[75,1258],[108,1192],[131,1147],[126,1080],[142,1038],[166,1039],[199,1052],[205,967],[183,951],[183,937],[203,926],[226,941],[224,959],[286,1015],[318,978],[345,970],[360,993],[370,1042],[397,1071],[416,1106],[417,1141],[398,1179],[374,1199],[350,1225],[346,1280],[342,1311],[292,1321],[244,1324],[190,1317],[126,1315]],head:[[121,1172],[124,1080],[138,1038],[164,1037],[200,1054],[205,967],[181,952],[181,936],[203,925],[226,939],[225,960],[286,1015],[318,978],[345,969],[361,994],[373,1044],[400,1074],[419,1110],[419,1144],[399,1180],[369,1210],[310,1240],[246,1244],[188,1222],[149,1197]],pivot:[275,1201],eyes:[[294,1114,17,13,-.26],[365,1087,12,12,-.22]],mouth:[351,1143],paw:[233,1285,47,41],cake:[[343,1229],[354,1207],[378,1181],[405,1159],[426,1157],[455,1168],[455,1340],[265,1340],[270,1321],[312,1307],[343,1303]]},
-    {box:[485,910,390,430],cat:[[519,1310],[545,1247],[529,1196],[524,1145],[537,1092],[562,1050],[580,995],[596,979],[611,997],[634,1036],[703,976],[719,951],[716,940],[738,927],[758,939],[764,957],[749,973],[753,1060],[785,1052],[819,1056],[825,1081],[815,1140],[795,1170],[815,1221],[836,1260],[850,1308],[787,1317],[744,1322],[694,1314],[647,1323],[593,1316]],head:[[519,1175],[523,1140],[537,1090],[563,1049],[579,994],[597,977],[614,999],[634,1036],[704,975],[716,950],[715,939],[738,926],[760,938],[765,957],[749,974],[754,1060],[786,1051],[820,1054],[827,1081],[815,1141],[795,1173],[759,1211],[706,1243],[642,1240],[581,1215]],pivot:[683,1200],eyes:[[586,1093,12,12,.2],[658,1117,16,13,.23]],mouth:[599,1145],paw:[746,1287,46,41],cake:[[485,1164],[522,1158],[545,1165],[566,1180],[585,1198],[594,1228],[594,1305],[635,1318],[668,1340],[485,1340]]}
+  portrait:{size:[941,1672],cats:[
+    {box:[40,915,430,445],pivot:[244,313],
+     head:[[102,267],[105,241],[88,161],[98,138],[155,148],[164,70],[141,59],[149,36],[171,24],[192,36],[186,59],[265,113],[302,70],[321,83],[342,146],[368,173],[385,222],[369,265],[324,303],[257,335],[188,326],[132,300]],
+     eyes:[[259,216,17,14,-.24],[330,189,13,13,-.22]],mouth:[315,247,-.24],
+     wrist:[170,363],paw:[[129,399],[144,377],[175,359],[202,360],[222,375],[233,405],[217,419],[161,419],[137,414]],
+     cake:[[305,330],[319,292],[349,262],[385,248],[430,250],[430,445],[223,445],[249,416],[312,404]]},
+    {box:[490,915,395,445],pivot:[202,317],
+     head:[[45,245],[53,199],[87,151],[106,89],[120,77],[149,111],[227,60],[225,40],[249,26],[273,39],[276,59],[260,71],[275,155],[339,146],[350,167],[321,249],[306,278],[258,313],[189,336],[124,319],[74,291]],
+     eyes:[[105,193,13,12,.2],[177,218,17,14,.23]],mouth:[120,251,.24],
+     wrist:[251,361],paw:[[191,401],[202,377],[228,357],[256,347],[278,354],[296,380],[297,406],[279,416],[224,418],[197,414]],
+     cake:[[0,250],[50,254],[88,286],[116,325],[110,402],[186,425],[186,445],[0,445]]}
   ]}
 };
 const TAU=Math.PI*2, clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 let cats=[],key='',timer=0,raf=0,hidden=false,generation=0,finale=false;
 function canvas(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c;}
 function path(ctx,points){ctx.beginPath();points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();}
-function local(def,points){return points.map(([x,y])=>[x-def.box[0],y-def.box[1]]);}
 function clipCopy(base,poly){const c=canvas(base.width,base.height),x=c.getContext('2d');path(x,poly);x.clip();x.drawImage(base,0,0);return c;}
 // Fill only the occluded silhouette once. The majority of this plate is covered
 // by the moving sprite. Edge samples retain the surrounding painting's palette.
@@ -49,13 +66,11 @@ function makeCat(layout,def,i){
   const base=canvas(W,H),b=base.getContext('2d');
   const sx=painting.naturalWidth/iw,sy=painting.naturalHeight/ih;
   b.drawImage(painting,X*sx,Y*sy,W*sx,H*sy,0,0,W,H);
-  const catPoly=local(def,def.cat),headPoly=local(def,def.head);
-  const full=clipCopy(base,catPoly),head=clipCopy(base,headPoly);
-  const clean=cleanPlate(base,catPoly),headClean=cleanPlate(base,headPoly);
-  const foreground=clipCopy(base,local(def,def.cake));
-  const point=([x,y,...rest])=>[x-X,y-Y,...rest];
+  const head=clipCopy(base,def.head),headClean=cleanPlate(base,def.head);
+  const paw=clipCopy(base,def.paw),pawClean=cleanPlate(base,def.paw);
+  const foreground=clipCopy(base,def.cake);
   art.insertBefore(c,art.querySelector('.warmth'));
-  return {c,ctx,base,full,head,clean,headClean,foreground,i,eyes:def.eyes.map(point),mouth:point(def.mouth),paw:point(def.paw),pivot:point(def.pivot),pose:null,next:performance.now()+1800+i*1100,choice:0};
+  return {c,ctx,base,head,headClean,foreground,i,eyes:def.eyes,mouth:def.mouth,paw,pawClean,pawOutline:def.paw,wrist:def.wrist,pivot:def.pivot,pose:null,next:performance.now()+1800+i*1100,choice:0};
 }
 function clear(c){c.c.style.visibility='hidden';c.pose=null;}
 function stop(){clearTimeout(timer);cancelAnimationFrame(raf);timer=raf=0;}
@@ -73,7 +88,7 @@ function setup(){
   };
   setTimeout(()=>prepare(0),20);
 }
-const soft=t=>Math.sin(Math.PI*clamp(t,0,1));
+const soft=t=>Math.sin(Math.PI*clamp(t,0,1))**2;
 function lid(ctx,c,eye,closure,look){
   const [x,y,rx,ry,tilt]=eye;
   if(closure<.015&&Math.abs(look)<.01)return;
@@ -84,18 +99,16 @@ function lid(ctx,c,eye,closure,look){
     ctx.save();ctx.beginPath();ctx.ellipse(0,0,rx+2,ry+2,0,0,TAU);ctx.clip();
     ctx.beginPath();ctx.moveTo(-rx-4,-ry-4);ctx.lineTo(rx+4,-ry-4);ctx.lineTo(rx+4,edge);
     ctx.quadraticCurveTo(0,edge+2.4*Math.sin(cover*Math.PI),-rx-4,edge);ctx.closePath();ctx.clip();
-    const grad=ctx.createLinearGradient(0,-ry,0,ry);
-    grad.addColorStop(0,c.i?'#e8be9d':'#b76c35');grad.addColorStop(.48,c.i?'#f4d2b0':'#db9659');grad.addColorStop(1,c.i?'#ffe2bc':'#e6b47b');
-    ctx.fillStyle=grad;ctx.fillRect(-rx-4,-ry-4,2*rx+8,2*ry+8);
-    // Fine new fur lines on each frame; deterministic for stable texture.
-    ctx.lineWidth=.65;
-    for(let j=-rx;j<rx;j+=2.2){ctx.strokeStyle=j%3>1?'#ffebce77':'#9b643b35';ctx.beginPath();ctx.moveTo(j,-ry-3);ctx.quadraticCurveTo(j+1,edge-5,j+2,edge+1);ctx.stroke();}
+    // Sample the fur just above this eye in the same head coordinate system.
+    ctx.rotate(-tilt);
+    ctx.drawImage(c.base,x-23+(rx<15?(c.i?14:-14):0),y-55,46,42,-23,-21,46,42);
     ctx.restore();
     if(cover>.12){
-      ctx.strokeStyle=c.i?'#8c5038':'#774126';ctx.lineWidth=1.55;ctx.lineCap='round';
+      ctx.strokeStyle=c.i?'#8c5038':'#774126';ctx.lineWidth=2.3;ctx.lineCap='round';
       ctx.beginPath();
-      const lineY=cover>.92?1.4:Math.min(ry,edge);
-      ctx.moveTo(-rx*.84,lineY);ctx.quadraticCurveTo(0,lineY+(cover>.92?3:1.7),rx*.84,lineY-.6);ctx.stroke();
+      const lineY=-ry+cover*(ry+1.4);
+      ctx.globalAlpha=Math.min(1,cover*2);
+      ctx.moveTo(-rx*.84,lineY);ctx.quadraticCurveTo(0,lineY+(1.7+cover*4),rx*.84,lineY-.6);ctx.stroke();
     }
   }
   if(Math.abs(look)>.01&&closure<.18){
@@ -105,24 +118,17 @@ function lid(ctx,c,eye,closure,look){
   ctx.restore();
 }
 function mouth(ctx,c,amount,tongue){
-  if(amount<.02)return;
-  const [x,y]=c.mouth;
-  ctx.save();ctx.translate(x,y);ctx.fillStyle='#793e30';ctx.beginPath();ctx.ellipse(0,0,7+3*amount,3+7*amount,0,0,TAU);ctx.fill();
-  ctx.fillStyle='#e99587';ctx.beginPath();ctx.ellipse(0,4+3*amount,4.5,3+2*tongue,0,0,TAU);ctx.fill();
-  if(tongue>.08){ctx.fillStyle='#ecac9c';ctx.beginPath();ctx.ellipse(c.i?-6:6,5+tongue*8,3.5,4+tongue*5,c.i?.6:-.6,0,TAU);ctx.fill();}
-  ctx.restore();
-}
-function paw(ctx,c,lift,wave){
-  if(lift<.02)return;
-  const [x,y,rx,ry]=c.paw,sign=c.i?1:-1;
-  ctx.save();ctx.translate(x+sign*lift*17,y-lift*45);ctx.rotate(sign*(.15+wave*.28)*lift);
-  // New illustrated mitten and toes, animated about the shoulder joint.
-  const g=ctx.createLinearGradient(-rx*.6,-ry,rx*.55,ry*.6);
-  g.addColorStop(0,c.i?'#fff0d7':'#f3cf9b');g.addColorStop(.48,c.i?'#f3d4ae':'#d99a5c');g.addColorStop(1,c.i?'#d8a97e':'#af6939');
-  ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(-rx*.42,ry*.75);ctx.bezierCurveTo(-rx*.8,ry*.12,-rx*.74,-ry*.56,-rx*.4,-ry*.73);ctx.bezierCurveTo(-rx*.13,-ry*.96,rx*.12,-ry*.93,rx*.25,-ry*.72);ctx.bezierCurveTo(rx*.65,-ry*.8,rx*.79,-ry*.18,rx*.6,ry*.22);ctx.quadraticCurveTo(rx*.31,ry*.85,-rx*.42,ry*.75);ctx.fill();
-  ctx.strokeStyle=c.i?'#d6aa8455':'#a35c315c';ctx.lineWidth=1.5;ctx.lineCap='round';
-  for(let j=-1;j<=1;j++){ctx.beginPath();ctx.moveTo(j*rx*.23,-ry*.68);ctx.quadraticCurveTo(j*rx*.2+2,-ry*.48,j*rx*.21,-ry*.27);ctx.stroke();}
-  for(let j=0;j<16;j++){const xx=(j%8-3.5)*rx*.12,yy=Math.floor(j/8)*ry*.4;ctx.strokeStyle=j%2?'#fff1c56b':'#9e683b36';ctx.beginPath();ctx.moveTo(xx,yy);ctx.lineTo(xx+2,yy+ry*.27);ctx.stroke();}
+  if(amount<.01)return;
+  const [x,y,angle]=c.mouth;
+  ctx.save();ctx.translate(x,y);ctx.rotate(angle);
+  // Keep the lip corners in the painting. Only the tongue emerges.
+  ctx.globalAlpha=Math.min(1,amount*3);
+  const tip=6+amount*3+tongue*6;
+  const g=ctx.createLinearGradient(0,-5,0,tip);
+  g.addColorStop(0,'#bd4431');g.addColorStop(1,'#ffab86');
+  ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(-10,-1);
+  ctx.bezierCurveTo(-7,-7,6,-6,10,-1);
+  ctx.bezierCurveTo(9,tip+2,-8,tip+2,-10,-1);ctx.fill();
   ctx.restore();
 }
 function frame(c,name,t){
@@ -140,19 +146,29 @@ function frame(c,name,t){
     case 'meow':talk=Math.abs(Math.sin(t*TAU*2))*s;headY=-2*s;break;
     case 'bye':lift=s;wave=Math.sin(t*TAU*4);tilt=sign*.018*s;break;
   }
-  const {ctx,c:surface,base,head,full,headClean,clean,foreground,pivot}=c;
-  ctx.clearRect(0,0,surface.width,surface.height);
-  const headMoves=Math.abs(tilt)+Math.abs(headX)+Math.abs(headY)>.05;
-  ctx.drawImage(jump>.1?clean:headMoves?headClean:base,0,0);
+  const {ctx,c:surface,base,head,headClean,foreground,pivot,wrist}=c;
+  // A cheer is a nod with the paws planted at the table.
+  headY-=jump*.55;
+  tilt*=.62;
+  const headMoves=Math.abs(tilt)+Math.abs(headX)+Math.abs(headY)>.0001;
+  ctx.drawImage(headMoves?headClean:base,0,0);
+  if(lift>.001){
+    ctx.save();
+    path(ctx,c.pawOutline);ctx.clip();
+    ctx.drawImage(c.pawClean,0,0);
+    ctx.restore();ctx.save();
+    ctx.translate(wrist[0],wrist[1]-lift*7);
+    ctx.rotate(sign*lift*(.12+.09*wave));
+    ctx.drawImage(c.paw,-wrist[0],-wrist[1]);
+    ctx.restore();
+  }
   ctx.save();
-  if(jump>.1){ctx.translate(0,-jump);ctx.drawImage(full,0,0);}
-  if(headMoves&&jump<=.1){
+  if(headMoves){
     ctx.translate(pivot[0]+headX,pivot[1]+headY);ctx.rotate(tilt);ctx.translate(-pivot[0],-pivot[1]);ctx.drawImage(head,0,0);
   }
   for(const eye of c.eyes)lid(ctx,c,eye,blink,look);
   mouth(ctx,c,talk,tongue);
   ctx.restore();
-  ctx.save();if(jump>.1)ctx.translate(0,-jump);paw(ctx,c,lift,wave);ctx.restore();
   ctx.drawImage(foreground,0,0);surface.style.visibility='visible';
 }
 const durations={blink:340,breath:1800,hello:1250,look:1500,curious:1300,cheer:1250,lick:1350,sleep:2600,meow:1050,bye:1600};
