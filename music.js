@@ -4,7 +4,8 @@ function birthdayMusic(change) {
   let context, master, musicBus, effectBus, limiter, timer, playing = false, muted = false, position = 0, origin;
   let revision = 0, cleanupTimer, active = false, lastChime = -Infinity;
   const voices = new Set();
-  const beat = .66;
+  const beat = .72;
+  let keys, bass, strings, bells;
   const tune = [
     // Pickup, then eight bars of Happy Birthday.
     [0,60],[.68,60],[1,62],[2,60],[3,65],[4,64],
@@ -16,18 +17,34 @@ function birthdayMusic(change) {
     [31,67],[32,65],[33,64],[34,67],[35.5,69],[36,72],
     [37,74],[38,72],[39,69],[40,67],[41,65],[42,62],
     [43,60],[44,64],[45,67],[46,65],[47,72],[48,77]
-  ].map(([at,note]) => ({at,note,level:.12}));
+  ].map(([at,note],i) => ({
+    at:at+(i%3)*.009,note,part:'keys',
+    level:(at<25?.118:.098)*(at%3===1?1.08:at%1?.76:.94)
+  }));
+  // F major, 3/4. Let the first phrase breathe before the strings enter.
   const chords = [
-    [41,48,57],[36,48,55],[36,46,52],[41,48,57],
-    [41,48,57],[34,46,53],[36,48,52],[41,48,57],
-    [38,45,53],[34,41,50],[36,43,52],[41,48,57],
-    [34,41,53],[38,45,53],[36,43,52],[41,48,57]
+    [41,48,57,60],[40,48,55,60],[36,46,52,55],[41,48,57,60],
+    [45,53,57,60],[34,41,53,58],[36,43,52,58],[41,48,57,60],
+    [38,45,53,60],[34,41,50,57],[36,43,52,58],[45,52,57,60],
+    [34,41,53,57],[43,50,53,58],[36,43,52,58],[41,48,57,60]
   ];
-  chords.forEach((chord,bar) => {
-    [0,1,1.5,2].forEach((offset,i) => {
-      tune.push({at:1+3*bar+offset,note:chord[[0,1,2,1][i]],level:i ? .038 : .067});
-    });
+  chords.forEach(([root,fifth,third,top],bar) => {
+    const t=1+3*bar;
+    tune.push({at:t,note:root,level:.064,part:'bass'});
+    const roll=bar%2 ? [fifth,top,third] : [fifth,third,top];
+    roll.forEach((note,i)=>tune.push({at:t+[.53,1.05,2.04][i],note,
+      level:[.033,.039,.026][i],part:'keys'}));
+    if(bar>=2) [third,top].forEach((note,i)=>tune.push({
+      at:t+.04*i,note,part:'strings',level:bar<4?.012:bar<8?.021:.016
+    }));
   });
+  // A glockenspiel answers the long notes, then a soft F6/9 turnaround.
+  for(const [at,note] of [[5,79],[5.5,76],[11,81],[11.5,77],[23,84],[24,81],[36.5,79],[48.5,84],[49.5,81],[50,79]]){
+    tune.push({at,note,part:'bells',level:.021});
+  }
+  for(const [at,note] of [[49,41],[49.55,48],[50.1,57],[51,62],[52,60]]){
+    tune.push({at,note,part:note<48?'bass':'keys',level:.038});
+  }
   tune.sort((a,b) => a.at - b.at);
 
   // Keep one audio graph throughout the experience; scene changes never rebuild it.
@@ -46,16 +63,42 @@ function birthdayMusic(change) {
     limiter.ratio.value = 5;
     limiter.attack.value = .006;
     limiter.release.value = .24;
+    // A short stereo room with no feedback. Keep the bass centered.
+    function seat(pan) {
+      if (!context.createStereoPanner) return musicBus;
+      const node=context.createStereoPanner();
+      node.pan.value=pan; node.connect(musicBus);
+      return node;
+    }
+    keys=seat(-.09); bass=musicBus; strings=seat(.22); bells=seat(.34);
+    const room=context.createConvolver();
+    const ir=context.createBuffer(2,Math.floor(context.sampleRate*1.45),context.sampleRate);
+    for(let channel=0;channel<2;channel++){
+      const data=ir.getChannelData(channel);
+      let v=0;
+      for(let i=Math.floor(.026*ir.sampleRate);i<data.length;i++){
+        v=.72*v+.28*(Math.random()*2-1);
+        data[i]=v*(1-i/data.length)**3;
+      }
+    }
+    room.buffer=ir;
+    const wet=context.createGain(); wet.gain.value=.17;
+    musicBus.connect(room).connect(wet).connect(limiter);
     musicBus.connect(limiter);
     effectBus.connect(limiter);
     limiter.connect(master);
     master.connect(context.destination);
   }
-  function ring(midi, when, gain, effect = false) {
+  function ring(midi, when, gain, effect = false, part = "keys") {
     if (!active || context.state !== 'running') return;
     const frequency = 440 * Math.pow(2,(midi - 69) / 12);
-    const length = effect ? 1.1 : midi < 50 ? 2.25 : 1.95;
-    const harmonics = effect ? [[1,1,1],[2,.10,.5]] : [[1,1,1],[2.003,.18,.53],[3.014,.045,.28]];
+    const pad=part==='strings', bell=part==='bells', low=part==='bass';
+    const output=effect?effectBus:pad?strings:bell?bells:low?bass:keys;
+    const length=effect?1.1:pad?2.95:low?2.55:bell?2.3:1.95;
+    const harmonics=effect?[[1,1,1],[2,.10,.5]]:
+      pad?[[.997,.6,1],[1.003,.55,1],[2,.14,.95]]:
+      bell?[[1,1,1],[2.01,.14,.5]]:
+      [[1,1,1],[2.001,low?.4:.23,.72],[3.005,.08,.44],[4.01,.022,.3]];
     for (const [ratio,volume,tail] of harmonics) {
       if (voices.size >= 64) break;
       const oscillator = context.createOscillator();
@@ -63,10 +106,12 @@ function birthdayMusic(change) {
       const envelope = context.createGain();
       const level = envelope.gain, end = when + length * tail;
       level.setValueAtTime(.00001,when);
-      level.linearRampToValueAtTime(gain * volume,when + (effect ? .075 : .035));
+      level.linearRampToValueAtTime(gain * volume,when + (effect ? .075 : pad ? .58 : low ? .08 : .032));
+      if (!effect) level.exponentialRampToValueAtTime(gain*volume*(pad?.82:.33),
+        when+length*tail*(pad?.7:.34));
       level.exponentialRampToValueAtTime(.00001,end);
       level.linearRampToValueAtTime(0,end + .025);
-      oscillator.connect(envelope).connect(effect ? effectBus : musicBus);
+      oscillator.connect(envelope).connect(output);
       const voice = {oscillator,envelope};
       voices.add(voice);
       oscillator.onended = () => {
@@ -97,7 +142,7 @@ function birthdayMusic(change) {
     while (origin + tune[position].at * beat < now + .65) {
       const event = tune[position++];
       const when = origin + event.at * beat;
-      if (when >= now + .012) ring(event.note,when,event.level);
+      if (when >= now + .012) ring(event.note,when,event.level,false,event.part);
       if (position === tune.length) { position = 0; origin += loop; }
     }
   }
