@@ -1,7 +1,9 @@
 // A small, local music box. No audio files, microphone or network connection.
 function birthdayMusic(change) {
   const Engine = window.AudioContext || window.webkitAudioContext;
-  let context, master, timer, playing = false, muted = false, position = 0, origin;
+  let context, master, musicBus, effectBus, limiter, timer, playing = false, muted = false, position = 0, origin;
+  let revision = 0, cleanupTimer, active = false, lastChime = -Infinity;
+  const voices = new Set();
   const beat = .66;
   const tune = [
     // Pickup, then eight bars of Happy Birthday.
@@ -28,78 +30,147 @@ function birthdayMusic(change) {
   });
   tune.sort((a,b) => a.at - b.at);
 
-  function ring(midi, when, gain) {
+  // Keep one audio graph throughout the experience; scene changes never rebuild it.
+  function init() {
+    if (context) return;
+    context = new Engine({latencyHint:'playback'});
+    master = context.createGain();
+    musicBus = context.createGain();
+    effectBus = context.createGain();
+    limiter = context.createDynamicsCompressor();
+    master.gain.value = 0;
+    musicBus.gain.value = .52;
+    effectBus.gain.value = .22;
+    limiter.threshold.value = -18;
+    limiter.knee.value = 18;
+    limiter.ratio.value = 5;
+    limiter.attack.value = .006;
+    limiter.release.value = .24;
+    musicBus.connect(limiter);
+    effectBus.connect(limiter);
+    limiter.connect(master);
+    master.connect(context.destination);
+  }
+  function ring(midi, when, gain, effect = false) {
+    if (!active || context.state !== 'running') return;
     const frequency = 440 * Math.pow(2,(midi - 69) / 12);
-    const length = midi < 50 ? 2.25 : 1.95;
-    for (const [ratio,volume,tail] of [[1,1,1],[2.003,.22,.53],[3.014,.07,.28]]) {
+    const length = effect ? 1.1 : midi < 50 ? 2.25 : 1.95;
+    const harmonics = effect ? [[1,1,1],[2,.10,.5]] : [[1,1,1],[2.003,.18,.53],[3.014,.045,.28]];
+    for (const [ratio,volume,tail] of harmonics) {
+      if (voices.size >= 64) break;
       const oscillator = context.createOscillator();
       oscillator.frequency.value = frequency * ratio;
       const envelope = context.createGain();
-      const level = envelope.gain;
-      level.setValueAtTime(0,when);
-      level.linearRampToValueAtTime(gain * volume,when + .018);
-      level.exponentialRampToValueAtTime(.00001,when + length*tail);
-      oscillator.connect(envelope).connect(master);
+      const level = envelope.gain, end = when + length * tail;
+      level.setValueAtTime(.00001,when);
+      level.linearRampToValueAtTime(gain * volume,when + (effect ? .075 : .035));
+      level.exponentialRampToValueAtTime(.00001,end);
+      level.linearRampToValueAtTime(0,end + .025);
+      oscillator.connect(envelope).connect(effect ? effectBus : musicBus);
+      const voice = {oscillator,envelope};
+      voices.add(voice);
+      oscillator.onended = () => {
+        voices.delete(voice);
+        oscillator.disconnect();
+        envelope.disconnect();
+      };
       oscillator.start(when);
-      oscillator.stop(when + length*tail + .01);
+      oscillator.stop(end + .035);
     }
   }
-
+  function clearVoices() {
+    for (const {oscillator,envelope} of voices) {
+      try { oscillator.stop(); } catch {}
+      oscillator.disconnect(); envelope.disconnect();
+    }
+    voices.clear();
+  }
   function schedule() {
+    if (!active || !playing || document.hidden || context.state !== 'running') return;
     const now = context.currentTime;
-    // Don't play a backlog of notes if a browser suspends timers.
-    if (now > origin + 54*beat) { origin = now; position = 0; }
-    while (origin + tune[position].at * beat < now + .24) {
+    const loop = 54*beat;
+    if (now > origin + loop) {
+      origin += Math.floor((now-origin)/loop)*loop;
+      position = 0;
+    }
+    // Skip stale events; never schedule a burst to catch up after a UI stall.
+    while (origin + tune[position].at * beat < now + .65) {
       const event = tune[position++];
       const when = origin + event.at * beat;
-      if (when >= now - .02) ring(event.note,Math.max(when,now),event.level);
-      if (position === tune.length) { position = 0; origin += 54*beat; }
+      if (when >= now + .012) ring(event.note,when,event.level);
+      if (position === tune.length) { position = 0; origin += loop; }
     }
   }
-  function fade(value) {
-    const g = master.gain;
-    g.cancelScheduledValues(context.currentTime);
-    g.setTargetAtTime(value, context.currentTime, .055);
+  function fade(value, seconds = .20) {
+    if (!master) return;
+    const g = master.gain, now = context.currentTime;
+    if (typeof g.cancelAndHoldAtTime === 'function') g.cancelAndHoldAtTime(now);
+    else { const current = g.value; g.cancelScheduledValues(now); g.setValueAtTime(current,now); }
+    g.linearRampToValueAtTime(value,now+seconds);
+  }
+  function silence() {
+    const g=master.gain, now=context.currentTime;
+    g.cancelScheduledValues(now); g.setValueAtTime(0,now);
+  }
+  function pause(suspend = false) {
+    const token = ++revision;
+    active = false;
+    clearInterval(timer); clearTimeout(cleanupTimer);
+    if (!context) return;
+    fade(0,.16);
+    cleanupTimer = setTimeout(() => {
+      if (token !== revision) return;
+      silence(); clearVoices();
+      if (suspend && document.hidden) context.suspend().catch(()=>{});
+    },210);
+  }
+  function resume(delay = .15) {
+    const token = ++revision;
+    clearInterval(timer); clearTimeout(cleanupTimer);
+    active = false;
+    // Clear frozen or already-scheduled notes before resuming the audio clock.
+    silence(); clearVoices();
+    context.resume().then(() => {
+      if (token !== revision || !playing || document.hidden) return;
+      active = true; lastChime = -Infinity;
+      origin = context.currentTime + Math.max(.12,delay);
+      position = 0;
+      fade(.8,.35);
+      schedule();
+      timer = setInterval(schedule,70);
+    }).catch(() => { if(token === revision) stop(); });
   }
   function start(delay) {
     if (!Engine || playing) return;
     try {
-      context ||= new Engine();
-      context.resume().catch(stop);
-      master = context.createGain();
-      master.gain.value = 0;
-      master.connect(context.destination);
-      fade(.55);
-      origin = context.currentTime + delay;
-      position = 0;
-      playing = true;
-      change(true);
-      schedule();
-      timer = setInterval(schedule, 110);
+      init();
+      playing = true; change(true);
+      if (!document.hidden) resume(delay);
     } catch { stop(); }
   }
   function stop() {
-    clearInterval(timer);
     playing = false;
-    if (master) {
-      fade(0);
-      const old = master;
-      setTimeout(() => old.disconnect(),500);
-    }
+    pause();
     change(false);
   }
   function visibility() {
     if (!context || !playing) return;
-    if (document.hidden) context.suspend().catch(()=>{});
-    else context.resume().catch(stop);
+    if (document.hidden) pause(true);
+    else resume();
   }
   document.addEventListener('visibilitychange',visibility);
+  window.addEventListener('pagehide',() => { if (playing) pause(true); });
+  window.addEventListener('pageshow',event => { if(event.persisted && playing && !document.hidden) resume(); });
   return {
     supported: Boolean(Engine),
-    toggle() { muted = playing; if (playing) stop(); else start(.1); },
+    toggle() { muted = playing; if (playing) stop(); else start(.15); },
     wish() { if (!muted && !playing) start(.8); },
     chime(index) {
-      if (playing) ring([81,84,86,89,93][index] || 81,context.currentTime+.02,.058);
+      if (!playing || !active || document.hidden || context.state !== 'running') return;
+      const now=context.currentTime;
+      if(now-lastChime < .3) return;
+      lastChime=now;
+      ring([72,76,79,81,84][index] || 72,now+.06,.045,true);
     }
   };
 }
